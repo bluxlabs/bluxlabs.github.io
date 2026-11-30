@@ -25,8 +25,8 @@ const para = text => `<p>${escape(text)}</p>`;
 const link = (href, text) => `<a href="${escape(href)}">${escape(text)}</a>`;
 const list = items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
 
-const factsHtml = sections => sections.map(s => `<h2>${escape(s.title.replace(/\n/g, ' '))}</h2>${s.intro ? para(s.intro) : ''}`
-  + (s.table ? `<table><caption>${escape(s.table.caption)}</caption><tr>${s.table.head.map(h => `<th>${escape(h)}</th>`).join('')}</tr>${s.table.rows.map(r => `<tr>${r.map(c => `<td>${escape(c)}</td>`).join('')}</tr>`).join('')}</table>` : '')
+const factsHtml = sections => sections.map(s => `<h2 id="${escape(s.id)}">${escape(s.title.replace(/\n/g, ' '))}</h2>${s.intro ? para(s.intro) : ''}`
+  + (s.table ? `<table><caption>${escape(s.table.caption)}</caption><tr>${s.table.head.map(h => `<th scope="col">${escape(h)}</th>`).join('')}</tr>${s.table.rows.map(r => `<tr><th scope="row">${escape(r[0])}</th>${r.slice(1).map(c => `<td>${escape(c)}</td>`).join('')}</tr>`).join('')}</table>` : '')
   + (s.rows ? `<dl>${s.rows.map(([k, v]) => `<dt>${escape(k)}</dt><dd>${escape(v)}</dd>`).join('')}</dl>` : '')
   + (s.groups ? s.groups.map(([name, items]) => `<h3>${escape(name)}</h3>${list(items.map(escape))}`).join('') : '')
   + (s.cards ? s.cards.map(c => `<h3>${escape(c.name)}</h3>${para(c.text)}${c.note ? para(c.note) : ''}`).join('') : '')

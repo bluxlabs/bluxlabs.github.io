@@ -7,7 +7,7 @@ const witnessCube = {
   id: 'reference-configuration', chapter: 'Witness Cube',
   eyebrow: 'Reference configuration',
   title: 'Witness Cube.',
-  intro: 'The configuration shown at Neuroscience 2026. Each system is configured around the experiment; these are the starting values.',
+  intro: 'The reference configuration. Each system is configured around the experiment; these are the starting values.',
   rows: [
     ['Frame', '2020 aluminium extrusion, 700 × 700 × 700 mm'],
     ['Arena', 'Square glass tank, 30 × 30 × 30 cm outside, 5 mm wall'],
