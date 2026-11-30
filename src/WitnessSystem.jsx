@@ -4,6 +4,8 @@ import {ArrowIcon} from './ArrowIcon.jsx';
 import {witnessLayers} from './witness.js';
 import {siteUrl} from './site-url.js';
 import './witness.css';
+import {ProductFacts} from './ProductFacts.jsx';
+import {witnessSystemFacts} from './product-facts.js';
 
 export function WitnessLayers({detailed = false}) {
   return <section className={'witness-layers' + (detailed ? ' witness-layers-detailed' : '')} id="hardware-layers" aria-labelledby="hardware-layers-title">
@@ -46,10 +48,11 @@ export function WitnessSystemExperience() {
     </section>
     <WitnessMap/>
     <section className="witness-engine-section" id="engine" aria-labelledby="witness-engine-title">
-      <div className="witness-engine-copy"><p className="eyebrow">Software / Witness Engine</p><h2 id="witness-engine-title">Give recordings<br/>a spatial context.</h2><p>Witness Engine is the computational and algorithmic core. Its digital-twin workflow connects experimental recordings, subject extraction and animated 3D reconstruction for interactive review.</p><ul><li>Prepare subject masks and keypoint annotations.</li><li>Reconstruct movement within the experimental scene.</li><li>Replay the experiment from different viewpoints.</li></ul><Action href="/products/witness-engine/">Explore Witness Engine <ArrowIcon/></Action></div>
+      <div className="witness-engine-copy"><p className="eyebrow">Software / Witness Engine</p><h2 id="witness-engine-title">Give recordings<br/>a spatial context.</h2><p>Witness Engine is the computational and algorithmic core. Its digital-twin workflow connects experimental recordings, subject extraction and animated 3D reconstruction for interactive review.</p><ul><li>Generate a 3D model of the animal for each frame.</li><li>Follow anatomical keypoints and export kinematics as JSON or CSV.</li><li>Replay the experiment from different viewpoints.</li></ul><Action href="/products/witness-engine/">Explore Witness Engine <ArrowIcon/></Action></div>
       <figure><img src="/assets/products/digital-twin.webp" alt="Existing digital-twin prototype scene showing the camera rig and an animal representation." loading="lazy" decoding="async"/><figcaption>Witness Engine · Digital-twin prototype scene</figcaption></figure>
     </section>
     <WitnessLayers/>
+    <ProductFacts sections={witnessSystemFacts}/>
     <section className="witness-next"><div><p className="eyebrow">Prototype development</p><h2>Build around your<br/>research question.</h2><p>Hardware configuration and software workflows are being developed and tested. Talk with us about your arena, recording requirements and analysis needs.</p></div><Action href="/contact/">Talk with Blux <ArrowIcon/></Action></section>
   </div>;
 }

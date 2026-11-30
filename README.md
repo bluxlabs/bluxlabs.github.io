@@ -20,6 +20,10 @@ The previous `/products/multi-cam-witness-system/` and `/products/experimental-d
 
 The overview and three detail images in `public/assets/products/witness/` are renders of the existing Witness assembly, not product photography or validated hardware specifications. `source-manifest.json` records the model hash and render cameras. Run `blender --background --disable-autoexec /path/to/Witness_Full.blend --python scripts/render-witness.py -- --output /path/to/renders` to regenerate PNG masters; add `--preview` for smaller sample renders. Compress the final masters to WebP for the website. Source models are kept separately and are not modified by the render script.
 
+## Product specifications and configurations
+
+`src/product-facts.js` holds the specification tables, the Witness Cube reference configuration, options and the customization steps. `src/ProductFacts.jsx` renders them on the product pages and `scripts/seo.mjs` includes them in the prerendered fallback. Values come from the Blux product library (2026-11-26); only published, user-confirmed, specification-sheet or vendor-nominal facts belong here. Internal test figures, simulation results, synchronization accuracy, internal method names and pricing stay out. Stage labels are unchanged. The Miniscope page carries the Aharoni Lab source line. Individual custom projects are not shown; the site only states that customization is available.
+
 ## Neuroscience 2026 event page
 
 The standalone page at `/events/neuroscience-2026/` is authored in `public/events/neuroscience-2026/index.html` and copied intact by Vite. Its styles, motion, social cover and optimized assets are under `public/assets/events/sfn-2026/`. The confirmed Witness System session is Sunday, November 15, 2026, 4:00–4:30 p.m. EST (Washington, D.C. local time), with Sol Wang at the Focused Product Theater, Aisle 1100, session PROT20. Blux's exhibit booth is 2302. The responsive page includes direct booth/theater links, pause/replay controls and reduced-motion support.

@@ -1,12 +1,13 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {siteUrl} from './site-url.js';
 
-export function ChapterNavigation({hasDemo, hasHardware = false}) {
+export function ChapterNavigation({hasDemo, hasHardware = false, extra = []}) {
   const chapters = [
     ['research-context', 'Research context'],
     ['workflow', 'Workflow'],
     ...(hasDemo ? [['demonstration', 'Demonstration']] : []),
     ...(hasHardware ? [['hardware-layers', 'Inside the rig']] : []),
+    ...extra,
     ['development', 'Development'],
   ];
   const navigation = useRef(null);
@@ -50,7 +51,7 @@ export function ChapterNavigation({hasDemo, hasHardware = false}) {
       window.removeEventListener('resize', scheduleMeasure);
       document.documentElement.style.removeProperty('--chapter-nav-height');
     };
-  }, [hasDemo, hasHardware]);
+  }, [hasDemo, hasHardware, extra.length]);
 
   useLayoutEffect(() => {
     const nav = navigation.current;

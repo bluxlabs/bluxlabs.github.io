@@ -4,6 +4,7 @@
 import {readFileSync} from 'node:fs';
 import {products} from '../src/products.js';
 import {stories} from '../src/product-stories.js';
+import {productFacts, witnessSystemFacts} from '../src/product-facts.js';
 
 export const SITE = 'https://bluxlabs.com';
 const content = JSON.parse(readFileSync(new URL('../src/content.json', import.meta.url), 'utf8'));
@@ -23,6 +24,14 @@ const clip = (text, max = 158) => { const t = text.replace(/\s+/g, ' ').trim(); 
 const para = text => `<p>${escape(text)}</p>`;
 const link = (href, text) => `<a href="${escape(href)}">${escape(text)}</a>`;
 const list = items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+
+const factsHtml = sections => sections.map(s => `<h2>${escape(s.title.replace(/\n/g, ' '))}</h2>${s.intro ? para(s.intro) : ''}`
+  + (s.table ? `<table><caption>${escape(s.table.caption)}</caption><tr>${s.table.head.map(h => `<th>${escape(h)}</th>`).join('')}</tr>${s.table.rows.map(r => `<tr>${r.map(c => `<td>${escape(c)}</td>`).join('')}</tr>`).join('')}</table>` : '')
+  + (s.rows ? `<dl>${s.rows.map(([k, v]) => `<dt>${escape(k)}</dt><dd>${escape(v)}</dd>`).join('')}</dl>` : '')
+  + (s.groups ? s.groups.map(([name, items]) => `<h3>${escape(name)}</h3>${list(items.map(escape))}`).join('') : '')
+  + (s.cards ? s.cards.map(c => `<h3>${escape(c.name)}</h3>${para(c.text)}${c.note ? para(c.note) : ''}`).join('') : '')
+  + (s.steps ? `<ol>${s.steps.map(([name, text]) => `<li>${escape(name)}: ${escape(text)}</li>`).join('')}</ol>` : '')
+  + (s.notes ? s.notes.map(para).join('') : '')).join('');
 
 const productUrl = p => '/products/' + slug(p.name) + '/';
 const personUrl = p => '/team/' + slug(p.name) + '/';
@@ -49,6 +58,7 @@ function productPage(p) {
   const body = [
     `<h1>${escape(p.name)}</h1>`, `<p>${escape(p.category)} · ${escape(p.stage)}</p>`,
     para(p.summary), story.intro ? para(story.intro) : '', para(p.body), para(p.detail),
+    factsHtml(p.name === 'Witness System' ? witnessSystemFacts : productFacts[p.name] || []),
     story.approach ? para(story.approach) : '', story.stage ? para(story.stage) : '',
     p.media ? `<img src="${escape(image)}" alt="${escape(p.media.alt)}">` : '',
     children.length ? `<h2>Part of ${escape(p.name)}</h2>` + list(children.map(c => `${link(productUrl(c), c.name)} — ${escape(c.summary)}`)) : '',
