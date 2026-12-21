@@ -1,3 +1,28 @@
+html:not([data-debug="on"]) [data-debug-control] {
+  display: none !important;
+}
+
+.hero-edition span {
+  color: #f3f8ff;
+  font-weight: 600;
+  text-shadow: 0 1px 12px #08132158;
+}
+
+.hero-edition strong {
+  color: #f6f9ff;
+  -webkit-text-stroke: 0;
+  opacity: .96;
+  font-weight: 700;
+  line-height: 1.12;
+  margin-top: 6px;
+  text-shadow: 0 4px 24px #08132145;
+}
+
+.hero-motto {
+  color: #f3f8ff;
+  text-shadow: 0 1px 12px #08132150;
+}
+
 .conference-info,
 .conference-story,
 .conference-footer {

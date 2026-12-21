@@ -28,6 +28,10 @@ The overview and three detail images in `public/assets/products/witness/` are re
 
 Current event: `/events/cns-2027/`. The directory `/events/` lists upcoming and past events; `/events/neuroscience-2026/` retains its original URL and programme with a visible archive notice. The main navigation and crawlable home fallback point to CNS. Standalone routes are registered in `scripts/static-pages.mjs` for sitemap generation.
 
+### Global debug controls
+
+Debug-only UI controls (such as event hero `Replay intro` / animation pause controls) stay hidden for regular visitors via `public/debug-controls.js` and the `[data-debug-control]` attribute. Toggle globally across all pages with `?debug=1` / `?debug=0`, keyboard shortcut `Alt+Shift+D`, or `window.bluxDebug(true|false)` in DevTools (persisted in `localStorage`).
+
 CNS uses the existing Blux event scene, typography and motion, with a page-specific stylesheet under `public/assets/events/cns-2027/`. Its social cover is rendered from `scripts/cns-share-source.html` at 1200 × 630. Dates and venue: [CNS official exhibitor page](https://www.cogneurosociety.org/exhibit/), checked 2026-12-19 — March 20–23, 2027, Boston Marriott Copley Place. Booth number and any Blux session are not yet confirmed and must not be copied from SfN. The short Witness introduction follows the final company description submitted to CNS on 2026-12-19; it is event copy, not a technical specification update. No individual custom projects are shown.
 
 ### Archived Neuroscience 2026 event page

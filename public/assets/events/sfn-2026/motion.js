@@ -22,7 +22,7 @@
     root.dataset.motion = preference.matches ? 'reduced' : paused ? 'paused' : 'running';
     if (preference.matches || paused) finishEntry();
     const controls = document.querySelector('.motion-controls');
-    if (controls) controls.hidden = preference.matches;
+    if (controls) controls.hidden = preference.matches || root.dataset.debug !== 'on';
     document.querySelector('.motion-toggle')?.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
   };
   const syncVisibility = () => {
@@ -53,5 +53,6 @@
     syncVisibility();
   }, { once: true });
   preference.addEventListener('change', syncMotion);
+  window.addEventListener('blux:debug-change', syncMotion);
   document.addEventListener('visibilitychange', syncVisibility);
 })();
