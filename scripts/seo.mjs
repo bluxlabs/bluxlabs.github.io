@@ -8,7 +8,7 @@ import {productFacts, witnessSystemFacts} from '../src/product-facts.js';
 
 export const SITE = 'https://bluxlabs.com';
 const content = JSON.parse(readFileSync(new URL('../src/content.json', import.meta.url), 'utf8'));
-const DEFAULT_IMAGE = '/assets/events/sfn-2026/share-20261104.jpg';
+const DEFAULT_IMAGE = '/assets/products/witness/overview.webp';
 const SAME_AS = ['https://www.linkedin.com/company/blux-inc/', 'https://x.com/BluxInc', 'https://github.com/bluxlabs'];
 const TAGLINE = 'Neuroscience instruments and software for studying brain activity and behavior: Miniscope V4 neural imaging, Witness System 3D behavior tracking and the Blux Research Agent.';
 const ABOUT = [
@@ -100,7 +100,7 @@ function statementPage(s) {
 export function pages() {
   return [
     {route: '/', title: 'Blux Labs — Miniscope Neural Imaging & 3D Behavior Tracking for Neuroscience', description: clip(TAGLINE), type: 'website',
-      body: `<h1>Blux Labs: instruments first. Then the interface.</h1>${para(TAGLINE)}${ABOUT.map(para).join('')}<h2>Products</h2>${productList()}<h2>Company</h2>${list([link('/about/', 'About Blux'), link('/team/', 'Our team'), link('/statements/', 'Statements'), link('/events/neuroscience-2026/', 'Blux at Neuroscience 2026 (SfN), Booth 2302'), link('/contact/', 'Contact')])}`,
+      body: `<h1>Blux Labs: instruments first. Then the interface.</h1>${para(TAGLINE)}${ABOUT.map(para).join('')}<h2>Products</h2>${productList()}<h2>Company</h2>${list([link('/about/', 'About Blux'), link('/team/', 'Our team'), link('/statements/', 'Statements'), link('/events/cns-2027/', 'Blux at CNS 2027 in Boston'), link('/events/', 'Upcoming and past events'), link('/contact/', 'Contact')])}`,
       jsonld: [organization, {'@type': 'WebSite', '@id': SITE + '/#website', url: SITE + '/', name: 'Blux Labs', publisher: {'@id': organization['@id']}}]},
     {route: '/about/', title: 'About Blux — Neurotechnology Tools for Brain and Behavior Research | Blux Labs', description: clip(ABOUT.join(' ')), type: 'website',
       body: `<h1>About Blux</h1>${ABOUT.map(para).join('')}${para('We see today’s instruments as a starting point toward whole-brain interfaces—a long-term research direction.')}<h2>Products</h2>${productList()}`,

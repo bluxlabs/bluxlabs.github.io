@@ -19,7 +19,7 @@ for(const [oldPath,newPath] of Object.entries({...productAliases,...profileAlias
 writeFileSync('dist/client/404.html' ,html.replace(/<title>.*?<\/title>/,'<title>Page not found | Blux Labs</title>').replace('</head>','<meta name="robots" content="noindex" />\n</head>'));
 mkdirSync('review',{recursive:true});
 // Event pages are authored in public/ and copied intact by Vite.
-const standaloneRoutes=['/events/neuroscience-2026/'];
+const standaloneRoutes=['/events/', '/events/cns-2027/', '/events/neuroscience-2026/'];
 for(const route of standaloneRoutes)readFileSync('dist/client'+route+'index.html','utf8');
 writeFileSync('dist/client/sitemap.xml',sitemap([...routes.map(r=>r[0]),...standaloneRoutes]));
 writeFileSync('dist/client/robots.txt',robots());
