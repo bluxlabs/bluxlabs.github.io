@@ -63,7 +63,7 @@ const witnessDelivery = {
 };
 
 export const productFacts = {
-  'Miniscope V4': [
+  'Miniscope V4Evo': [
     {
       id: 'specifications', chapter: 'Specifications',
       eyebrow: 'Specifications',
@@ -84,7 +84,7 @@ export const productFacts = {
       ],
       notes: [
         'Design specifications from the Miniscope V4 specification sheet 1.0 (optics and mechanics V4.2, electronics V4.41).',
-        'Based on the open-source Miniscope V4 design by the Aharoni Lab, UCLA. Blux adds the BLUX Miniscope HFR acquisition software, assembly and delivery.',
+        'Miniscope V4Evo is Blux’s high-frame-rate edition based on the open-source Miniscope V4 design by the Aharoni Lab, UCLA. Blux adds the BLUX Miniscope HFR acquisition software (120 Hz continuous full-field recording; up to 894 fps at a quarter field in in-house measurements), assembly and delivery.',
       ],
     },
     {

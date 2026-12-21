@@ -16,7 +16,7 @@ test('restored name remains associated with the same CTO profile and statement',
 test('old profile links resolve to restored name, and published render credits agree', () => {
  assert.equal(profileAliases['/team/even-li'],'/team/hancheng-tong');
  assert.equal(profileAliases['/team/chaozhi-li'],'/team/hancheng-tong');
- const media=products.find(p=>p.name==='Miniscope V4').media;
+ const media=products.find(p=>p.name==='Miniscope V4Evo').media;
  assert.match(media.alt,/Hancheng Tong/);assert.match(media.caption,/Hancheng Tong/);
  const event=readFileSync('public/events/neuroscience-2026/index.html','utf8');
  assert.match(event,/Model rendering by Hancheng Tong/);assert.doesNotMatch(event,/Even Li/);

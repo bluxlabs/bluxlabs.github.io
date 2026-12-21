@@ -16,7 +16,7 @@ The custom domain remains bluxlabs.com. Both desktop and mobile homepages use th
 
 `/products/witness-system/` introduces the full product family. Witness Engine is the software and computational core; Witness Rig is the hardware and physical environment, containing Witness Frame, Witness Arena and Witness Sense. The top-level product listing, About page and site navigation present the family under Witness System.
 
-The previous `/products/multi-cam-witness-system/` and `/products/experimental-digital-twin/` URLs redirect to Witness Rig and Witness Engine respectively. `src/products.js` owns this mapping; `scripts/static-pages.mjs` emits direct-entry pages and the compatibility redirects.
+The previous `/products/miniscope-v4/`, `/products/multi-cam-witness-system/` and `/products/experimental-digital-twin/` URLs redirect to Miniscope V4Evo, Witness Rig and Witness Engine respectively. `src/products.js` owns this mapping; `scripts/static-pages.mjs` emits direct-entry pages and the compatibility redirects.
 
 The overview and three detail images in `public/assets/products/witness/` are renders of the existing Witness assembly, not product photography or validated hardware specifications. `source-manifest.json` records the model hash and render cameras. Run `blender --background --disable-autoexec /path/to/Witness_Full.blend --python scripts/render-witness.py -- --output /path/to/renders` to regenerate PNG masters; add `--preview` for smaller sample renders. Compress the final masters to WebP for the website. Source models are kept separately and are not modified by the render script.
 

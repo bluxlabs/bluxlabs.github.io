@@ -10,7 +10,7 @@ export const SITE = 'https://bluxlabs.com';
 const content = JSON.parse(readFileSync(new URL('../src/content.json', import.meta.url), 'utf8'));
 const DEFAULT_IMAGE = '/assets/products/witness/overview.webp';
 const SAME_AS = ['https://www.linkedin.com/company/blux-inc/', 'https://x.com/BluxInc', 'https://github.com/bluxlabs'];
-const TAGLINE = 'Neuroscience instruments and software for studying brain activity and behavior: Miniscope V4 neural imaging, Witness System 3D behavior tracking and the Blux Research Agent.';
+const TAGLINE = 'Neuroscience instruments and software for studying brain activity and behavior: Miniscope V4Evo high-frame-rate neural imaging, Witness System 3D behavior tracking and the Blux Research Agent.';
 const ABOUT = [
   'Blux is a neurotechnology company developing tools for neuroscience labs in universities and pharma, helping researchers study brain activity and behavior.',
   'Our work brings measurement, recording and analysis together, with research agents helping reduce the operational work between a question and its evidence.',
@@ -105,7 +105,7 @@ export function pages() {
     {route: '/about/', title: 'About Blux — Neurotechnology Tools for Brain and Behavior Research | Blux Labs', description: clip(ABOUT.join(' ')), type: 'website',
       body: `<h1>About Blux</h1>${ABOUT.map(para).join('')}${para('We see today’s instruments as a starting point toward whole-brain interfaces—a long-term research direction.')}<h2>Products</h2>${productList()}`,
       jsonld: [breadcrumbs([['About', '/about/']])]},
-    {route: '/products/', title: 'Products — Miniscope V4, Witness System & Research Agent | Blux Labs', description: clip('Blux products for neuroscience labs: ' + topProducts.map(p => `${p.name} (${p.summary.replace(/\.$/, '')})`).join('; ') + '.'), type: 'website',
+    {route: '/products/', title: 'Products — Miniscope V4Evo, Witness System & Research Agent | Blux Labs', description: clip('Blux products for neuroscience labs: ' + topProducts.map(p => `${p.name} (${p.summary.replace(/\.$/, '')})`).join('; ') + '.'), type: 'website',
       body: `<h1>Blux products</h1>${list(products.map(p => `<h2>${link(productUrl(p), p.name)}</h2>${para(p.category + ' · ' + p.stage)}${para(p.summary)}${para(p.body)}`))}`,
       jsonld: [{'@type': 'ItemList', itemListElement: products.map((p, i) => ({'@type': 'ListItem', position: i + 1, url: abs(productUrl(p)), name: p.name}))}, breadcrumbs([['Products', '/products/']])]},
     {route: '/team/', title: 'Team — The People Behind Blux Neuroscience Instruments | Blux Labs', description: clip('Meet the Blux team: ' + content.people.map(p => `${p.name} (${p.role})`).join(', ') + '.'), type: 'website',

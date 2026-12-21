@@ -30,6 +30,7 @@ test('standalone Node server serves deep links/assets and keeps private files ou
   const port=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Server startup timed out')),8000);child.once('error',reject);child.stdout.on('data',chunk=>{const match=String(chunk).match(/port (\d+)/);if(match){clearTimeout(timer);resolve(match[1])}})});
   const base=`http://127.0.0.1:${port}`;
   assert.equal((await fetch(base+'/products/miniscope-v4/')).status,200);
+  assert.equal((await fetch(base+'/products/miniscope-v4evo/')).status,200);
   const asset=await fetch(base+'/assets/logo.svg');assert.equal(asset.status,200);assert.match(asset.headers.get('content-type'),/svg/);
   assert.equal((await fetch(base+'/.env')).status,404);
   assert.equal((await fetch(base+'/api/contact')).status,405);

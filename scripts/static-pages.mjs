@@ -11,9 +11,10 @@ for(const [oldPath,newPath] of Object.entries({...productAliases,...profileAlias
  const folder='dist/client'+oldPath+'/';mkdirSync(folder,{recursive:true});
  const target=newPath+'/';
  const isProfile=oldPath.startsWith('/team/');
- const redirectTitle=isProfile?'Hancheng Tong | Blux Labs':'Witness System | Blux Labs';
- const redirectMessage=isProfile?'This team profile now uses the name Hancheng Tong.':'This product is now part of Witness System.';
- const redirectLink=isProfile?'Continue to the updated team profile':'Continue to the updated product page';
+ const isMiniscope=newPath==='/products/miniscope-v4evo';
+ const redirectTitle=isProfile?'Hancheng Tong | Blux Labs':isMiniscope?'Miniscope V4Evo | Blux Labs':'Witness System | Blux Labs';
+ const redirectMessage=isProfile?'This team profile now uses the name Hancheng Tong.':isMiniscope?'Blux’s Miniscope V4 edition is now named Miniscope V4Evo.':'This product is now part of Witness System.';
+ const redirectLink=isProfile?'Continue to the updated team profile':isMiniscope?'Continue to Miniscope V4Evo':'Continue to the updated product page';
  writeFileSync(folder+'index.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(redirectTitle)}</title><link rel="canonical" href="https://bluxlabs.com${target}"><meta http-equiv="refresh" content="0;url=${target}"></head><body><p>${escape(redirectMessage)} <a href="${target}">${escape(redirectLink)}</a>.</p><script>location.replace(${JSON.stringify(target)}+location.search+location.hash)</script></body></html>`);
 }
 writeFileSync('dist/client/404.html' ,html.replace(/<title>.*?<\/title>/,'<title>Page not found | Blux Labs</title>').replace('</head>','<meta name="robots" content="noindex" />\n</head>'));
