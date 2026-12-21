@@ -11,7 +11,7 @@ export function smtpSender(env,createTransport=nodemailer.createTransport){
     if(attempts.size>=2000)throw Error('Submission capacity reached');
     const promise=(async()=>{
       const transport=createTransport({host:env.SMTP_HOST||'smtp.gmail.com',port,secure:port===465,requireTLS:port===587,auth:{user:env.SMTP_USER,pass:env.SMTP_PASS},connectionTimeout:5000,greetingTimeout:5000,socketTimeout:10000,tls:{minVersion:'TLSv1.2'},disableFileAccess:true,disableUrlAccess:true});
-      try{const result=await transport.sendMail({from:mail.from,to:mail.to,replyTo:mail.reply_to,subject:mail.subject,text:mail.text});if(!result.accepted?.some(address=>String(address).toLowerCase()==='sol@bluxlabs.com'))throw Error('Recipient not accepted');return {id:result.messageId||key};}finally{transport.close()}
+      try{const result=await transport.sendMail({from:mail.from,to:mail.to,replyTo:mail.reply_to,subject:mail.subject,text:mail.text});if(!result.accepted?.some(address=>String(address).toLowerCase()==='contact@bluxlabs.com'))throw Error('Recipient not accepted');return {id:result.messageId||key};}finally{transport.close()}
     })();
     // Keep outcome (including uncertain SMTP errors) to avoid blind duplicate retry.
     attempts.set(key,{fingerprint,promise,until:now+86400000});return promise;

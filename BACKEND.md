@@ -2,7 +2,7 @@
 
 ## Implemented
 - POST /api/contact: same-origin JSON, field validation, 16 KB limit, honeypot, five attempts per IP per ten minutes.
-- Fixed recipient: sol@bluxlabs.com. Validated visitor address is Reply-To. Plain text email, server-only credentials.
+- Fixed recipient: contact@bluxlabs.com. Validated visitor address is Reply-To. Plain text email, server-only credentials.
 - Resend adapter with timeout and idempotency key. Unchanged retries keep the same provider key. Provider acceptance does not guarantee inbox delivery.
 - Failure preserves input; missing configuration returns 503 and explicitly says the message was not sent.
 - No database or inquiry logging. The application forwards data to the email provider and does not persist inquiries.

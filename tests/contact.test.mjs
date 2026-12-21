@@ -15,7 +15,7 @@ test('rejects other origins and methods',async()=>{assert.equal((await contact(r
 test('sends to fixed recipient, reply-to is validated; duplicate retries share provider key',async()=>{
  const calls=[];const send=async(url,init)=>{calls.push({url,...init});return Response.json({id:'mock-id'})};
  for(let i=0;i<2;i++)assert.equal((await contact(request({...data,to:'attacker@test.test'}),env,{fetch:send,clientIp:'test-success'})).status,200);
- const payload=JSON.parse(calls[0].body);assert.deepEqual(payload.to,['sol@bluxlabs.com']);assert.equal(payload.reply_to,data.email);assert.equal(payload.html,undefined);assert.equal(calls[0].headers['Idempotency-Key'],calls[1].headers['Idempotency-Key']);
+ const payload=JSON.parse(calls[0].body);assert.deepEqual(payload.to,['contact@bluxlabs.com']);assert.equal(payload.reply_to,data.email);assert.equal(payload.html,undefined);assert.equal(calls[0].headers['Idempotency-Key'],calls[1].headers['Idempotency-Key']);
 });
 test('provider rejection and timeout do not report success or leak credentials',async()=>{
  for(const send of [async()=>new Response('test-secret',{status:401}),async()=>{throw Error('test-secret')}]){const r=await contact(request(),env,{fetch:send,clientIp:crypto.randomUUID()});assert.equal(r.status,502);assert.ok(!(await r.text()).includes('test-secret'))}
@@ -38,13 +38,13 @@ test('standalone Node server serves deep links/assets and keeps private files ou
 
 test('SMTP adapter uses encrypted transport and deduplicates concurrent submissions',async()=>{
  const {smtpSender}=await import('../server/smtp.js');let config,calls=0;
- const sender=smtpSender({MAIL_TRANSPORT:'smtp',SMTP_USER:'sender@example.test',SMTP_PASS:'test',CONTACT_FROM:'sender@example.test'},opts=>{config=opts;return {sendMail:async mail=>{calls++;assert.deepEqual(mail.to,['sol@bluxlabs.com']);return {accepted:['sol@bluxlabs.com'],messageId:'mock'}},close(){}}});
- const mail={from:'sender@example.test',to:['sol@bluxlabs.com'],reply_to:'visitor@example.test',subject:'test',text:'test'};
+ const sender=smtpSender({MAIL_TRANSPORT:'smtp',SMTP_USER:'sender@example.test',SMTP_PASS:'test',CONTACT_FROM:'sender@example.test'},opts=>{config=opts;return {sendMail:async mail=>{calls++;assert.deepEqual(mail.to,['contact@bluxlabs.com']);return {accepted:['contact@bluxlabs.com'],messageId:'mock'}},close(){}}});
+ const mail={from:'sender@example.test',to:['contact@bluxlabs.com'],reply_to:'visitor@example.test',subject:'test',text:'test'};
  await Promise.all([sender(mail,'smtp-test'),sender(mail,'smtp-test')]);assert.equal(calls,1);assert.equal(config.secure,true);assert.equal(config.port,465);assert.equal(config.tls.minVersion,'TLSv1.2');
 });
 test('SMTP selection without credentials stays unavailable',async()=>{const r=await contact(request(),{MAIL_TRANSPORT:'smtp',CONTACT_FROM:'sender@example.test'});assert.equal(r.status,503)});
 test('SMTP API success and failure match frontend contract',async()=>{
  const smtpEnv={MAIL_TRANSPORT:'smtp',CONTACT_FROM:'sender@example.test'};
- const success=await contact(request(),smtpEnv,{clientIp:'smtp-api',sendMail:async mail=>{assert.deepEqual(mail.to,['sol@bluxlabs.com'])}});assert.equal(success.status,200);
+ const success=await contact(request(),smtpEnv,{clientIp:'smtp-api',sendMail:async mail=>{assert.deepEqual(mail.to,['contact@bluxlabs.com'])}});assert.equal(success.status,200);
  const failure=await contact(request(),smtpEnv,{clientIp:'smtp-error',sendMail:async()=>{throw Error('private-secret')}});assert.equal(failure.status,502);assert.ok(!(await failure.text()).includes('private-secret'));
 });

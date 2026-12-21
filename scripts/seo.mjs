@@ -40,7 +40,7 @@ const topProducts = products.filter(p => !p.parent);
 
 const organization = {
   '@type': 'Organization', '@id': SITE + '/#organization', name: 'Blux Inc.', alternateName: 'Blux Labs', url: SITE + '/',
-  logo: abs('/assets/logo.svg'), email: 'sol@bluxlabs.com', description: TAGLINE, sameAs: SAME_AS,
+  logo: abs('/assets/logo.svg'), email: 'contact@bluxlabs.com', description: TAGLINE, sameAs: SAME_AS,
   address: {'@type': 'PostalAddress', addressLocality: 'Irvine', addressRegion: 'CA', addressCountry: 'US'},
   founder: {'@type': 'Person', name: 'Sol Wang'},
 };
@@ -114,8 +114,8 @@ export function pages() {
     {route: '/statements/', title: 'Statements — Perspectives from the Blux Team | Blux Labs', description: clip('Personal perspectives from the Blux team on neurotechnology, brain–computer interfaces and research: ' + content.statements.map(s => s.title).join('; ') + '.'), type: 'website',
       body: `<h1>Statements</h1>${list(content.statements.map(s => `${link(statementUrl(s), s.title)} — ${escape(s.author)}`))}`,
       jsonld: [breadcrumbs([['Statements', '/statements/']])]},
-    {route: '/contact/', title: 'Contact Blux — Discuss Your Neuroscience Research | Blux Labs', description: 'Tell Blux about your recording or behavior experiment, setup requirements or research workflow. Email sol@bluxlabs.com.', type: 'website',
-      body: `<h1>Contact Blux</h1>${para('Tell us about your experiment, the equipment your laboratory needs, or the research workflow you want to automate.')}<p><a href="mailto:sol@bluxlabs.com">sol@bluxlabs.com</a></p>`,
+    {route: '/contact/', title: 'Contact Blux — Discuss Your Neuroscience Research | Blux Labs', description: 'Tell Blux about your recording or behavior experiment, setup requirements or research workflow. Email contact@bluxlabs.com.', type: 'website',
+      body: `<h1>Contact Blux</h1>${para('Tell us about your experiment, the equipment your laboratory needs, or the research workflow you want to automate.')}<p><a href="mailto:contact@bluxlabs.com">contact@bluxlabs.com</a></p>`,
       jsonld: [breadcrumbs([['Contact', '/contact/']])]},
     ...products.map(productPage), ...content.people.map(personPage), ...content.statements.map(statementPage),
   ];

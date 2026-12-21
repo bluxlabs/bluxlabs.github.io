@@ -31,20 +31,20 @@ export async function contact(request, env={}, options={}) {
   if(email.length>254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))return json(400,'Enter a valid email address.');
   if(message.length<10 || message.length>5000 || message.includes('\0'))return json(400,'Use between 10 and 5,000 characters for your message.');
   if(typeof data.requestId!=='string' || !/^[a-zA-Z0-9-]{16,80}$/.test(data.requestId))return json(400,'Please refresh and try again.');
-  if(!env.CONTACT_FROM || (env.MAIL_TRANSPORT==='smtp'?!options.sendMail:!env.RESEND_API_KEY))return json(503,'Online sending is not available yet. Your message has not been sent. Please email sol@bluxlabs.com directly.');
+  if(!env.CONTACT_FROM || (env.MAIL_TRANSPORT==='smtp'?!options.sendMail:!env.RESEND_API_KEY))return json(503,'Online sending is not available yet. Your message has not been sent. Please email contact@bluxlabs.com directly.');
   // Trust only the runtime-supplied IP, never a user-supplied forwarding header.
   const client=options.clientIp || request.headers.get('cf-connecting-ip') || 'unknown';
   if(limited(client,Date.now()))return json(429,'Too many attempts. Please wait 10 minutes or email us directly.');
   const send=options.fetch || fetch;
   try {
-    const mail={from:env.CONTACT_FROM,to:['sol@bluxlabs.com'],reply_to:email,subject:`Blux research inquiry — ${name}`,text:`Name: ${name}\nEmail: ${email}\n\n${message}`};
+    const mail={from:env.CONTACT_FROM,to:['contact@bluxlabs.com'],reply_to:email,subject:`Blux research inquiry — ${name}`,text:`Name: ${name}\nEmail: ${email}\n\n${message}`};
     if(env.MAIL_TRANSPORT==='smtp'){await options.sendMail(mail,`blux-contact-${data.requestId}`);return json(200,'Your inquiry has been accepted by our email service. Thank you for contacting Blux.',{ok:true});}
     const response=await send('https://api.resend.com/emails',{
       method:'POST',headers:{Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json','Idempotency-Key':`blux-contact-${data.requestId}`},
-      body:JSON.stringify({from:env.CONTACT_FROM,to:['sol@bluxlabs.com'],reply_to:email,subject:`Blux research inquiry — ${name}`,text:`Name: ${name}\nEmail: ${email}\n\n${message}`}),signal:AbortSignal.timeout(10000)
+      body:JSON.stringify({from:env.CONTACT_FROM,to:['contact@bluxlabs.com'],reply_to:email,subject:`Blux research inquiry — ${name}`,text:`Name: ${name}\nEmail: ${email}\n\n${message}`}),signal:AbortSignal.timeout(10000)
     });
     if(!response.ok)return json(502,'The email service could not confirm submission. Your text is still here; please retry or email us directly.');
     const result=await response.json();if(!result.id)return json(502,'Submission could not be confirmed. Please retry or email us directly.');
     return json(200,'Your inquiry has been accepted by our email service. Thank you for contacting Blux.',{ok:true});
-  }catch{return json(502,'Submission could not be confirmed. Your text is still here; please retry or email sol@bluxlabs.com.');}
+  }catch{return json(502,'Submission could not be confirmed. Your text is still here; please retry or email contact@bluxlabs.com.');}
 }

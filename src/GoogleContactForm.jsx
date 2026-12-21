@@ -21,7 +21,7 @@ export function GoogleContactPage({links,onWeChat}) {
     <div className="contact-form-layout">
       <GoogleContactForm links={links}/>
       <aside className="contact-secondary" aria-label="Other ways to connect">
-        <div className="contact-direct"><p className="eyebrow">Prefer a conversation?</p><h2>Let’s connect.</h2><p>For labs, collaborators, and people asking what comes next.</p><a className="contact-email" href="mailto:sol@bluxlabs.com">sol@bluxlabs.com</a><Action as="button" className="wechat-entry" aria-haspopup="dialog" onClick={onWeChat}>WeChat <ArrowIcon/></Action></div>
+        <div className="contact-direct"><p className="eyebrow">Prefer a conversation?</p><h2>Let’s connect.</h2><p>For labs, collaborators, and people asking what comes next.</p><a className="contact-email" href="mailto:contact@bluxlabs.com">contact@bluxlabs.com</a><Action as="button" className="wechat-entry" aria-haspopup="dialog" onClick={onWeChat}>WeChat <ArrowIcon/></Action></div>
         <div className="contact-share"><img src="/assets/contact/blux-contact-qr.svg" width="144" height="144" alt="QR code for bluxlabs.com/contact/"/><div><h3>Share this page</h3><p>Scan to open the contact form.</p><Action href="/assets/contact/blux-contact-qr.png" download="Blux-Contact-QR.png">Download QR code <span aria-hidden="true">↓</span></Action></div></div>
       </aside>
     </div>
