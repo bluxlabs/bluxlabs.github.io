@@ -71,6 +71,22 @@ export const TOP_LEVEL_META = {
     description: 'Discuss your research with Blux Labs.',
     breadcrumb: { category: 'Contact', title: null },
   },
+  '/legal/privacy': {
+    kind: 'legal-privacy',
+    category: 'legal',
+    title: 'Privacy Policy',
+    fullTitle: 'Privacy Policy | Blux Labs',
+    description: 'Privacy policy for Blux Inc. covering research inquiries, quote requests, institutional purchase orders, and data handling.',
+    breadcrumb: { category: 'Privacy Policy', title: null },
+  },
+  '/legal/terms': {
+    kind: 'legal-terms',
+    category: 'legal',
+    title: 'Terms & RUO',
+    fullTitle: 'Terms & RUO | Blux Labs',
+    description: 'Terms of sale, limited warranty, return policy, institutional payment terms, and Research Use Only (RUO) disclaimer for Blux Inc. instruments.',
+    breadcrumb: { category: 'Terms & RUO', title: null },
+  },
 };
 
 export function normalizePath(rawPath = '/') {

@@ -13,6 +13,8 @@ const loaders = {
   'person-detail': () => import('@/pages/PersonDetailPage.jsx').then(m => m.PersonDetailPage),
   'statements-index': () => import('@/pages/StatementsIndexPage.jsx').then(m => m.StatementsIndexPage),
   'statement-detail': () => import('@/pages/StatementDetailPage.jsx').then(m => m.StatementDetailPage),
+  'legal-privacy': () => import('@/pages/LegalPage.jsx').then(m => m.PrivacyPolicyPage),
+  'legal-terms': () => import('@/pages/LegalPage.jsx').then(m => m.TermsAndRuoPage),
   'not-found': () => import('@/pages/NotFoundPage.jsx').then(m => m.NotFoundPage),
 };
 

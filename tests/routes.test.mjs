@@ -23,6 +23,10 @@ test('single route manifest resolves top-level, product, alias, team, statement,
   assert.equal(normalizePath('/team/even-li/'), '/team/hancheng-tong');
   assert.equal(resolveRoute('/team/hancheng-tong/').params.person.name, 'Hancheng Tong');
   assert.equal(resolveRoute('/statements/making-imagined-worlds-possible/').kind, 'statement-detail');
+  assert.equal(resolveRoute('/legal/privacy/').kind, 'legal-privacy');
+  assert.equal(resolveRoute('/legal/privacy').kind, 'legal-privacy');
+  assert.equal(resolveRoute('/legal/terms/').kind, 'legal-terms');
+  assert.equal(resolveRoute('/legal/terms').kind, 'legal-terms');
   assert.equal(resolveRoute('/does-not-exist').kind, 'not-found');
 });
 
@@ -34,6 +38,8 @@ test('static route generator emits unique trailing-slash paths with titles and d
   assert.ok(paths.includes('/configure/'));
   assert.ok(paths.includes('/products/miniscope-v4-evo/'));
   assert.ok(paths.includes('/products/witness-system/'));
+  assert.ok(paths.includes('/legal/privacy/'));
+  assert.ok(paths.includes('/legal/terms/'));
   for (const [routePath, title, description] of routes) {
     assert.ok(routePath.endsWith('/'), `${routePath} must end with a trailing slash`);
     assert.ok(title.length > 0);

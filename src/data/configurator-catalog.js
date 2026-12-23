@@ -125,6 +125,205 @@ export const ACCESSORY_GROUPS = [
   },
 ];
 
+export const SHIPPING_ZONES = {
+  us: {
+    id: 'us',
+    shortLabel: 'US Domestic',
+    sublabel: 'Standard FedEx / UPS',
+    label: 'US Domestic — Standard FedEx/UPS',
+    incoterms: 'FOB Irvine, CA — Standard FedEx / UPS',
+    quoteOnly: false,
+    notice: 'Direct card checkout or 0% fee institutional PO / Wire available for standard US orders.',
+  },
+  intl: {
+    id: 'intl',
+    shortLabel: 'International (Quote / PO)',
+    sublabel: 'Formal Quote / PO required',
+    label: 'International — Formal Quote / PO Required',
+    incoterms: 'FOB Irvine, CA — Freight TBD',
+    quoteOnly: true,
+    notice: 'International orders require a formal PDF Quote / PO so Blux can confirm HS Code classification, destination customs clearance, and international freight (FOB Irvine, CA — Freight TBD).',
+  },
+};
+
+export const IN_THE_BOX = {
+  kit: [
+    {
+      code: '01',
+      title: 'Miniscope V4 Evo Headstage (Assembled)',
+      qty: '×1',
+      detail: 'Excitation, emission & objective optics (V4.2), onsemi PYTHON 480 global-shutter sensor, BNO055 9-axis IMU, ±200 µm EWL liquid lens, and solder-free rigid-flex PCB.',
+    },
+    {
+      code: '02',
+      title: 'MiniDAQ USB Acquisition Card',
+      qty: '×1',
+      detail: 'Compact USB data acquisition board pre-flashed with R4.14 Z2 firmware for full-frame and high-frame-rate ROI capture.',
+    },
+    {
+      code: '03',
+      title: 'Ø0.3 mm Flexible Coaxial Tether',
+      qty: '×1',
+      detail: 'Single solder-free U.FL micro-coaxial tether carrying power, bidirectional I²C control, and TI FPD-Link III video.',
+    },
+    {
+      code: '04',
+      title: 'Cranial Baseplate & Protective Cage Cap',
+      qty: '×1 set',
+      detail: 'Selected Standard or Low-Volume mounting baseplate with protective cap (10 × 3 × 10 mm envelope).',
+    },
+    {
+      code: '05',
+      title: 'Stereotaxic Alignment Holder',
+      qty: '×1',
+      detail: 'Selected Straight or Rotated orientation with Ø1/2" optical post, mini ball head, and dual thumbscrews.',
+    },
+    {
+      code: '06',
+      title: 'BLUX Miniscope HFR Software & Quick-Start Guide',
+      qty: 'Digital',
+      detail: 'Offline x86_64 NixOS software bundle (GPL-3.0), firmware utilities, and factory verification sheet.',
+    },
+  ],
+  daq: [
+    {
+      code: '01',
+      title: 'MiniDAQ USB Acquisition Card',
+      qty: '×1',
+      detail: 'Standalone USB acquisition card pre-flashed with R4.14 Z2 firmware, compatible with Miniscope V4 Evo headstages.',
+    },
+    {
+      code: '02',
+      title: 'Shielded USB Host Cable',
+      qty: '×1',
+      detail: 'Data-rated USB host tether for connecting MiniDAQ to an x86_64 NixOS acquisition workstation.',
+    },
+    {
+      code: '03',
+      title: 'BLUX Miniscope HFR Software & Firmware Utilities',
+      qty: 'Digital',
+      detail: 'Offline x86_64 NixOS bundle (GPL-3.0), udev permissions, and CLI firmware flashing tools.',
+    },
+    {
+      code: '04',
+      title: 'Factory Test & Serial Verification Card',
+      qty: '×1',
+      detail: 'Unit serial number, firmware build stamp, and bench check record for lab OIDC registration.',
+    },
+  ],
+};
+
+export const REQUIRED_NOT_INCLUDED = {
+  kit: [
+    {
+      code: 'PC',
+      title: 'Host Acquisition PC (x86_64 NixOS) & Optional GPU',
+      detail: 'Dedicated x86_64 machine running NixOS with USB 3.x host port and NVMe SSD for lossless FFV1 recording; GPU recommended for offline motion correction / spike extraction.',
+    },
+    {
+      code: 'SURG',
+      title: 'Stereotaxic Frame & Cranial Surgical Tools',
+      detail: 'Stereotaxic apparatus, micro-drill, dental acrylic/cement, anesthesia rig, and standard rodent surgery instruments.',
+    },
+    {
+      code: 'PREP',
+      title: 'Viral Vectors, Fluorescent Indicators & GRIN Prep',
+      detail: 'GCaMP / indicator viral vectors, cranial window coverslips, and GRIN lens (unless added in the GRIN Lens selector above).',
+    },
+    {
+      code: 'BEH',
+      title: 'Commutator / Behavioral Arena & Sync Peripherals',
+      detail: 'Optional active or passive slip-ring commutator for extended sessions, plus behavioral cameras unless co-ordered with Witness Cube.',
+    },
+  ],
+  daq: [
+    {
+      code: 'HEAD',
+      title: 'Miniscope V4 Headstage & Mounting Hardware',
+      detail: 'Standalone MiniDAQ does not include a microscope headstage, cranial baseplate, or stereotaxic alignment holder.',
+    },
+    {
+      code: 'COAX',
+      title: 'Ø0.3 mm U.FL Coaxial Tether (Unless Selected)',
+      detail: 'Required to link MiniDAQ to a Miniscope V4 headstage; add via the Coaxial Cable dropdown if your lab does not already have spares.',
+    },
+    {
+      code: 'PC',
+      title: 'Host Acquisition PC (x86_64 NixOS) & Storage',
+      detail: 'Dedicated x86_64 NixOS host with USB 3.x controller and fast SSD storage for uninterrupted high-frame-rate capture.',
+    },
+    {
+      code: 'SYNC',
+      title: 'External TTL / Behavioral Trigger Cabling',
+      detail: 'BNC/TTL sync wiring or behavioral tracking hardware if synchronizing neural frames with external behavioral rigs.',
+    },
+  ],
+};
+
+export const ENGINEERING_DOWNLOADS = [
+  {
+    id: 'vendor-w9',
+    category: 'Institutional Procurement',
+    title: 'Signed W-9 & University Vendor Onboarding Packet (PDF)',
+    format: 'PDF Packet',
+    status: 'Finalizing with Blux Finance',
+    ready: false,
+    highlight: true,
+    description: 'Signed IRS Form W-9, ACH / wire banking letter, and Blux Inc. vendor registration details required by university purchasing & accounts-payable portals.',
+    actionLabel: 'Request Signed W-9 Packet',
+    href: 'mailto:contact@bluxlabs.com?subject=Signed%20W-9%20%26%20University%20Vendor%20Onboarding%20Packet',
+    external: false,
+  },
+  {
+    id: 'datasheet',
+    category: 'Hardware Specification',
+    title: 'Miniscope V4 Evo & MiniDAQ Datasheet',
+    format: 'PDF · Spec 1.0',
+    status: 'Finalizing with Blux Hardware',
+    ready: false,
+    description: 'Consolidated optical (V4.2), PCB (V4.41), sensor, mass/envelope, and electrical interface reference for lab review and grant attachments.',
+    actionLabel: 'Request Pre-Release PDF',
+    href: 'mailto:contact@bluxlabs.com?subject=Datasheet%20Request%20-%20Miniscope%20V4%20Evo',
+    external: false,
+  },
+  {
+    id: 'step-cad',
+    category: 'Mechanical CAD',
+    title: 'Mechanical STEP CAD Package',
+    format: 'STEP (.stp)',
+    status: 'Finalizing with Blux Hardware',
+    ready: false,
+    description: '3D STEP assemblies for the 15.6 × 17.3 × 22.3 mm headstage, Standard & Low-Volume baseplates, and stereotaxic holder clearance verification.',
+    actionLabel: 'Request STEP Package',
+    href: 'mailto:contact@bluxlabs.com?subject=STEP%20CAD%20Request%20-%20Miniscope%20V4%20Evo',
+    external: false,
+  },
+  {
+    id: 'wiring-pinout',
+    category: 'Electrical & Interface',
+    title: 'Wiring, U.FL Coax & Sync Pinout Diagram',
+    format: 'PDF · R4.14 Z2',
+    status: 'Finalizing with Blux Hardware',
+    ready: false,
+    description: 'MiniDAQ connector map, solder-free U.FL FPD-Link III signal routing, and external TTL trigger pinout for behavioral co-recording.',
+    actionLabel: 'Request Pinout Diagram',
+    href: 'mailto:contact@bluxlabs.com?subject=Wiring%20%26%20Pinout%20Diagram%20Request%20-%20MiniDAQ',
+    external: false,
+  },
+  {
+    id: 'software-docs',
+    category: 'Software & Firmware',
+    title: 'Open-Source Software & Firmware Documentation',
+    format: 'Web · GPL-3.0',
+    status: 'Ready',
+    ready: true,
+    description: 'Miniscope V4 Evo architecture overview, BLUX HFR NixOS acquisition workflow, ROI frame-rate presets, and UCLA Aharoni Lab open-source notes.',
+    actionLabel: 'Open Product & Software Docs',
+    href: '/products/miniscope-v4-evo/',
+    external: false,
+  },
+];
+
 export const SHIPPING_REGIONS = [
   { id: 'US', label: 'United States (Express)', flatUsd: 35, taxNote: 'Stripe Tax calculates state sales tax; tax-exempt universities should use PDF Quote / PO.' },
   { id: 'CA', label: 'Canada (Express)', flatUsd: 65, taxNote: 'Excludes destination GST/HST & customs brokerage.' },
@@ -166,6 +365,7 @@ export const DEFAULT_CONFIG_STATE = {
   currency: 'USD',
   qty: 1,
   accessories: defaultAccessoriesFor('kit'),
+  shippingZone: 'us', // 'us' | 'intl'
   region: 'US',
   taxExemptOrVat: false,
 };
@@ -276,8 +476,12 @@ export function computeConfiguration(state) {
     detail: 'BLUX Miniscope HFR ships as an offline NixOS bundle (GPL-3.0).',
   });
 
-  const hasQuoteOnly = lines.some(l => l.quoteOnly);
-  if (hasQuoteOnly) {
+  const shippingZoneId = state.shippingZone === 'intl' ? 'intl' : 'us';
+  const shippingZone = SHIPPING_ZONES[shippingZoneId];
+  const isInternational = shippingZoneId === 'intl';
+
+  const hasQuoteOnlyItem = lines.some(l => l.quoteOnly);
+  if (hasQuoteOnlyItem) {
     checks.push({
       level: 'warn',
       code: 'QUOTE_ONLY_ITEM',
@@ -286,12 +490,23 @@ export function computeConfiguration(state) {
     });
   }
 
-  const subtotalUsd = lines.reduce((sum, l) => sum + (l.lineUsd || 0), 0);
-  const shippingRegion = SHIPPING_REGIONS.find(r => r.id === state.region) || SHIPPING_REGIONS[0];
-  const shippingUsd = !hasQuoteOnly ? shippingRegion.flatUsd : 0;
-  const recommendPoWire = hasQuoteOnly || subtotalUsd >= PO_RECOMMEND_THRESHOLD_USD || Boolean(state.taxExemptOrVat);
+  if (isInternational) {
+    checks.push({
+      level: 'warn',
+      code: 'INTL_QUOTE_REQUIRED',
+      title: 'International destination requires Formal Quote / PO',
+      detail: 'HS Code classification, destination customs duties/VAT, and freight (FOB Irvine, CA — Freight TBD) are confirmed on the formal quote prior to invoicing.',
+    });
+  }
 
-  if (recommendPoWire && !hasQuoteOnly) {
+  const quoteOnly = hasQuoteOnlyItem || isInternational;
+  const subtotalUsd = lines.reduce((sum, l) => sum + (l.lineUsd || 0), 0);
+  const effectiveRegionId = isInternational && (!state.region || state.region === 'US') ? 'EU' : state.region;
+  const shippingRegion = SHIPPING_REGIONS.find(r => r.id === effectiveRegionId) || SHIPPING_REGIONS[0];
+  const shippingUsd = !quoteOnly ? shippingRegion.flatUsd : 0;
+  const recommendPoWire = quoteOnly || subtotalUsd >= PO_RECOMMEND_THRESHOLD_USD || Boolean(state.taxExemptOrVat);
+
+  if (recommendPoWire && !quoteOnly) {
     checks.push({
       level: 'ok',
       code: 'PO_WIRE_RECOMMENDED',
@@ -311,10 +526,14 @@ export function computeConfiguration(state) {
     warnCount,
     subtotalUsd,
     shippingUsd,
+    shippingZone,
+    isInternational,
     shippingRegion,
     estimatedTotalUsd: subtotalUsd + shippingUsd,
-    hasQuoteOnly,
-    canStripeCheckout: !hasQuoteOnly,
+    quoteOnly,
+    hasQuoteOnly: quoteOnly,
+    hasQuoteOnlyItem,
+    canStripeCheckout: !quoteOnly,
     recommendPoWire,
   };
 }

@@ -4,6 +4,7 @@ import { DocsPanel } from '@/pages/configurator/DocsPanel.jsx';
 import { ConfigBuilder } from '@/pages/configurator/ConfigBuilder.jsx';
 import {
   DEFAULT_CONFIG_STATE,
+  SHIPPING_ZONES,
   buildQuoteNumber,
   computeConfiguration,
   defaultAccessoriesFor,
@@ -80,6 +81,9 @@ export function ConfiguratorWorkspace() {
     fileName: '',
     fileSize: 0,
     fileError: '',
+    taxExemptFileName: '',
+    taxExemptFileSize: 0,
+    taxExemptFileError: '',
     submitted: false,
   });
 
@@ -101,7 +105,15 @@ export function ConfiguratorWorkspace() {
       if (dialog.open) dialog.close();
       document.body.style.overflow = '';
     }
-    return () => {
+    function selectShippingZone(zoneId) {
+    setConfig(prev => ({
+      ...prev,
+      shippingZone: zoneId,
+      region: zoneId === 'us' ? 'US' : prev.region === 'US' ? 'EU' : prev.region,
+    }));
+  }
+
+  return () => {
       document.body.style.overflow = '';
     };
   }, [modalMode]);
@@ -129,6 +141,14 @@ export function ConfiguratorWorkspace() {
       accessories: { ...prev.accessories, [groupId]: optionId },
     }));
     if (groupId === 'coreg' && optionId === 'witness') setPhotoId('witness');
+  }
+
+  function selectShippingZone(zoneId) {
+    setConfig(prev => ({
+      ...prev,
+      shippingZone: zoneId,
+      region: zoneId === 'us' ? 'US' : prev.region === 'US' ? 'EU' : prev.region,
+    }));
   }
 
   return (
@@ -162,21 +182,48 @@ export function ConfiguratorWorkspace() {
             ))}
           </div>
           <a className="cfg-jump-specs" href="#technical-details">
-            View full specifications &amp; software ↓
+            View in-the-box, W-9 downloads &amp; specs ↓
           </a>
         </div>
 
-        <ConfigBuilder
-          config={config}
-          computed={computed}
-          onSelectModel={selectModel}
-          onSelectAccessory={selectAccessory}
-          onPatchConfig={patchConfig}
-        />
+        <div className="cfg-builder-stack">
+          <ConfigBuilder
+            config={config}
+            computed={computed}
+            onSelectModel={selectModel}
+            onSelectAccessory={selectAccessory}
+            onPatchConfig={patchConfig}
+          />
+
+          <fieldset className="cfg-fieldset-box cfg-shipping-fieldset">
+            <legend>Shipping destination</legend>
+            <div className="cfg-shipping-pills" role="radiogroup" aria-label="Shipping destination">
+              {Object.values(SHIPPING_ZONES).map(zone => {
+                const active = config.shippingZone === zone.id;
+                return (
+                  <button
+                    key={zone.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`cfg-model-pill cfg-shipping-pill ${active ? 'is-active' : ''}`}
+                    onClick={() => selectShippingZone(zone.id)}
+                  >
+                    <strong>{zone.shortLabel}</strong>
+                    <span>{zone.sublabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className={`cfg-shipping-note ${computed.isInternational ? 'is-intl' : ''}`}>
+              {computed.shippingZone.notice}
+            </p>
+          </fieldset>
+        </div>
       </div>
 
-      {/* BELOW-THE-FOLD 4-TAB TECHNICAL REFERENCE */}
-      <DocsPanel />
+      {/* BELOW-THE-FOLD 5-TAB TECHNICAL & PROCUREMENT REFERENCE */}
+      <DocsPanel modelId={config.model} computed={computed} />
 
       {/* STICKY BOTTOM PRODUCT ACTION BAR (Basler style) */}
       <div className="cfg-action-bar" role="region" aria-label="Order summary and checkout actions">
@@ -199,7 +246,11 @@ export function ConfiguratorWorkspace() {
                 </button>
               </span>
               <strong className="cfg-mono cfg-bar-price">
-                {computed.hasQuoteOnly ? 'Custom Quote' : formatCurrency(computed.subtotalUsd, config.currency)}
+                {computed.hasQuoteOnlyItem
+                  ? 'Custom Quote'
+                  : computed.isInternational
+                    ? `${formatCurrency(computed.subtotalUsd, config.currency)} · Quote / PO`
+                    : formatCurrency(computed.subtotalUsd, config.currency)}
               </strong>
             </div>
           </div>
@@ -232,7 +283,13 @@ export function ConfiguratorWorkspace() {
               type="button"
               className="cfg-btn-secondary cfg-bar-btn"
               disabled={!computed.canStripeCheckout}
-              title={computed.hasQuoteOnly ? 'Custom Witness Cube requires PDF Quote / PO' : 'Pay directly by card'}
+              title={
+                computed.isInternational
+                  ? 'International destinations require Formal PDF Quote / PO'
+                  : computed.hasQuoteOnly
+                    ? 'Custom Witness Cube requires PDF Quote / PO'
+                    : 'Pay directly by card'
+              }
               onClick={() => setModalMode('stripe')}
             >
               <span>Pay with Card</span>
@@ -287,6 +344,7 @@ export function ConfiguratorWorkspace() {
                 quoteNumber={quoteNumber}
                 issueDate={issueDate}
                 validUntilDate={validUntilDate}
+                hasTaxExemptFile={Boolean(poForm.taxExemptFileName)}
                 onSwitchToPo={() => setModalMode('po')}
               />
             )}

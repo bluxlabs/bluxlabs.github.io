@@ -63,9 +63,23 @@ export function SiteFooter() {
           X (Twitter)
         </a>
       </div>
-      <div className="footer-bottom">
-        © {new Date().getFullYear()} Blux Inc. All rights reserved.
-        <a href="#top">Back to top ↑</a>
+      <div
+        className="footer-bottom"
+        style={{ flexWrap: 'wrap', alignItems: 'center', gap: '12px 24px' }}
+      >
+        <span>© {new Date().getFullYear()} Blux Inc. All rights reserved.</span>
+        <span
+          style={{
+            display: 'inline-flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: '8px 20px',
+          }}
+        >
+          <a href="/legal/privacy/">Privacy Policy</a>
+          <a href="/legal/terms/">Terms &amp; RUO</a>
+          <a href="#top">Back to top ↑</a>
+        </span>
       </div>
     </footer>
   );

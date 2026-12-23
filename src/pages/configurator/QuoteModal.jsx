@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowIcon } from '@/components/ArrowIcon.jsx';
-import { SHIPPING_REGIONS, formatCurrency } from '@/data/configurator-catalog.js';
+import { IN_THE_BOX, SHIPPING_REGIONS, formatCurrency } from '@/data/configurator-catalog.js';
 
 function formatDateIso(date) {
   return date.toISOString().slice(0, 10);
@@ -15,8 +15,23 @@ export function QuoteModal({
   quoteNumber,
   issueDate,
   validUntilDate,
+  hasTaxExemptFile = false,
   onSwitchToPo,
 }) {
+  const inBoxItems = IN_THE_BOX[config.model] || IN_THE_BOX.kit;
+  const inBoxSummary = inBoxItems.map(item => item.title).join(' · ');
+  const isTaxExempt = Boolean(config.taxExemptOrVat || buyer.taxId.trim() || hasTaxExemptFile);
+  const incotermsText = computed.isInternational
+    ? 'FOB Irvine, CA — Freight TBD'
+    : 'FOB Irvine, CA — Standard FedEx / UPS';
+
+  function handleRegionChange(nextRegion) {
+    onPatchConfig({
+      region: nextRegion,
+      shippingZone: nextRegion === 'US' ? 'us' : 'intl',
+    });
+  }
+
   return (
     <div className="cfg-quote-layout">
       <div className="cfg-quote-form">
@@ -60,7 +75,7 @@ export function QuoteModal({
           </label>
           <label>
             <span>Destination Region</span>
-            <select value={config.region} onChange={e => onPatchConfig({ region: e.target.value })}>
+            <select value={computed.shippingRegion.id} onChange={e => handleRegionChange(e.target.value)}>
               {SHIPPING_REGIONS.map(r => (
                 <option key={r.id} value={r.id}>
                   {r.label}
@@ -154,7 +169,7 @@ export function QuoteModal({
               {buyer.taxId && <p className="cfg-mono">Tax-Exempt / VAT ID: {buyer.taxId}</p>}
             </div>
             <div>
-              <span className="pdf-kicker">TERMS</span>
+              <span className="pdf-kicker">TERMS &amp; FULFILLMENT</span>
               <p>
                 <strong>Method:</strong>{' '}
                 {buyer.paymentPref === 'po_net30'
@@ -162,6 +177,21 @@ export function QuoteModal({
                   : buyer.paymentPref === 'wire'
                     ? 'Bank Wire Transfer (0% fee)'
                     : 'Stripe Card Checkout'}
+              </p>
+              <p>
+                <strong>Shipping &amp; Incoterms:</strong> {computed.shippingRegion.label} ({incotermsText})
+              </p>
+              <p>
+                <strong>Tax Status:</strong>{' '}
+                <span className={`pdf-tax-badge ${isTaxExempt ? 'is-exempt' : ''}`}>
+                  {isTaxExempt
+                    ? buyer.taxId.trim()
+                      ? `Tax-Exempt / VAT (${buyer.taxId.trim()})`
+                      : hasTaxExemptFile
+                        ? 'Tax-Exempt (Certificate Attached)'
+                        : 'Tax-Exempt / EU VAT Lab (Pending Cert)'
+                    : 'Standard (Sales Tax / Import Duties Excluded)'}
+                </span>
               </p>
               <p>
                 <strong>W-9 &amp; Wire:</strong> Issued with formal invoice upon PO verification.
@@ -198,24 +228,41 @@ export function QuoteModal({
             </tbody>
           </table>
 
+          <div className="pdf-box-summary">
+            <span className="pdf-kicker">IN THE BOX ({computed.model.pillLabel.toUpperCase()})</span>
+            <p>{inBoxSummary}</p>
+          </div>
+
           <div className="pdf-totals">
             <div>
               <span>Hardware Subtotal</span>
               <strong className="cfg-mono">
                 {formatCurrency(computed.subtotalUsd, config.currency)}
-                {computed.hasQuoteOnly ? ' + Custom' : ''}
+                {computed.hasQuoteOnlyItem ? ' + Custom' : ''}
               </strong>
             </div>
             <div>
-              <span>Est. Express Shipping ({computed.shippingRegion.id})</span>
+              <span>
+                {computed.isInternational
+                  ? `International Shipping (${computed.shippingRegion.id})`
+                  : `Est. Express Shipping (${computed.shippingRegion.id})`}
+              </span>
               <span className="cfg-mono">
-                {computed.hasQuoteOnly ? 'TBD on Invoice' : formatCurrency(computed.shippingUsd, config.currency)}
+                {computed.isInternational
+                  ? 'FOB Irvine, CA — Freight TBD'
+                  : computed.hasQuoteOnly
+                    ? 'TBD on Invoice'
+                    : formatCurrency(computed.shippingUsd, config.currency)}
               </span>
             </div>
             <div className="pdf-grand">
               <span>Total Estimate (Excl. Tax / Duties)</span>
               <strong className="cfg-mono">
-                {computed.hasQuoteOnly ? 'Custom Review' : formatCurrency(computed.estimatedTotalUsd, config.currency)}
+                {computed.hasQuoteOnlyItem
+                  ? 'Custom Review'
+                  : computed.isInternational
+                    ? `${formatCurrency(computed.subtotalUsd, config.currency)} + Freight`
+                    : formatCurrency(computed.estimatedTotalUsd, config.currency)}
               </strong>
             </div>
           </div>
@@ -228,8 +275,11 @@ export function QuoteModal({
           )}
 
           <div className="pdf-footer">
+            <p className="pdf-ruo-line">
+              <strong>RESEARCH USE ONLY (RUO):</strong> Intended strictly for academic and laboratory research. Not for clinical, diagnostic, or human/veterinary medical use.
+            </p>
             <p>
-              Prototype estimate only — final prices confirmed upon catalog launch. Excludes local sales tax, VAT, and destination import customs duties. Based on the open-source Miniscope V4 design by the Aharoni Lab, UCLA (GPL-3.0). For Research Use Only (RUO).
+              Prototype estimate only — final prices, HS Code classification, and freight are confirmed upon formal invoice. Excludes local sales tax, VAT, and destination import customs duties. Based on the open-source Miniscope V4 design by the Aharoni Lab, UCLA (GPL-3.0).
             </p>
           </div>
         </section>
