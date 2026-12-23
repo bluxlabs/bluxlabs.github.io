@@ -19,18 +19,6 @@
       "portrait": "/assets/people/nobel-jack-zhang.png"
     },
     {
-      "name": "Albert Zhang",
-      "role": "Hardware Engineer",
-      "bio": "Albert is a Hardware Engineer at Blux, where he manages core server operations, physical product design, and global supply chain logistics. His work spans the complete hardware lifecycle, developing early conceptual prototypes, constructing physical builds, and coordinating end-to-end manufacturing and component sourcing. He is building Blux’s operational foundation to ensure the seamless integration of robust digital infrastructure with scalable hardware production, accelerating the deployment of complex systems.",
-      "portrait": "/assets/people/nobel-albert-zhang.png"
-    },
-    {
-      "name": "Hancheng Tong",
-      "role": "Full-Stack Engineer",
-      "bio": "Hancheng Tong is an independent researcher with blux and the oprain Foundation. He maps a scaling-law continuum across computational algorithms, probe-protein optimization, and optical hardware, bridging multi-channel EEG to voltage-probe readout. Motivated by frustration with human cognitive limits, his work targets an optical BCI -external cortex system (enabled by the self driving lab), with whole-brain simulation, Dyson swarms, and von Neumann probes to follow. His goal is to multiply collaboration efficiency, advance humanity toward recursive self-improvement, and ultimately build a post-scarcity society.",
-      "portrait": "/assets/people/even-li-brain-20261020.jpg"
-    },
-    {
       "name": "Yiyu Deng",
       "role": "CSO",
       "bio": "Yiyu Deng is CSO of Blux Inc., where he owns the scientific roadmap and will lead wet-lab R&D from animal studies toward human trials for brain-computer interfaces. He is completing a PhD in biomedical engineering at UChicago, where he built microfluidic organ-on-chip systems for high-throughput drug screening and developed spatial multi-omics methods for mapping protein interactions across tumor tissue. He came to neurotechnology because brain research scales only when experiments are standardized, automated, and closed-loop enough for results to improve the next round.",
@@ -43,10 +31,22 @@
       "portrait": "/assets/people/nobel-ziyan-shi.png"
     },
     {
+      "name": "Albert Zhang",
+      "role": "Hardware Engineer",
+      "bio": "Albert is a Hardware Engineer at Blux, where he manages core server operations, physical product design, and global supply chain logistics. His work spans the complete hardware lifecycle, developing early conceptual prototypes, constructing physical builds, and coordinating end-to-end manufacturing and component sourcing. He is building Blux’s operational foundation to ensure the seamless integration of robust digital infrastructure with scalable hardware production, accelerating the deployment of complex systems.",
+      "portrait": "/assets/people/nobel-albert-zhang.png"
+    },
+    {
       "name": "Miki Li",
       "role": "Full-Stack Engineer",
       "bio": "Miki Li is a Full-Stack Engineer developing software and hardware for neurobehavioral experiments and brain–machine interfaces. They completed their master’s degree requirements in biomedical engineering at the University of California, Irvine. They built Brainfast, a brain-image registration and cell-counting tool, some of whose functionality was incorporated into a separate project by UCI’s Xu Lab. They also developed an eight-channel EEG platform integrating signal acquisition, motor-imagery decoding, and application control. They aim to make neuroscience tools more accessible and useful for studying human behavior and performance.",
       "portrait": "/assets/people/nobel-miki-li.png"
+    },
+    {
+      "name": "Hancheng Tong",
+      "role": "Full-Stack Engineer",
+      "bio": "Hancheng Tong is an independent researcher with blux and the oprain Foundation. He maps a scaling-law continuum across computational algorithms, probe-protein optimization, and optical hardware, bridging multi-channel EEG to voltage-probe readout. Motivated by frustration with human cognitive limits, his work targets an optical BCI -external cortex system (enabled by the self driving lab), with whole-brain simulation, Dyson swarms, and von Neumann probes to follow. His goal is to multiply collaboration efficiency, advance humanity toward recursive self-improvement, and ultimately build a post-scarcity society.",
+      "portrait": "/assets/people/even-li-brain-20261020.jpg"
     }
   ],
   "statements": [
