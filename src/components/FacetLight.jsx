@@ -13,7 +13,7 @@ export function FacetLight({shape, transform, gradient}) {
   return <g className="facet-light" transform={transform} aria-hidden="true">
     <path d={shape} fill={`url(#${gradient})`} />
     <path className="facet-light-edge" d={shape} fill="none" stroke="#bdf4ff"
-      strokeWidth="1.2" vectorEffect="non-scaling-stroke" pathLength="100" />
+      strokeWidth="1.2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" pathLength="100" />
   </g>;
 }
 
@@ -33,7 +33,7 @@ export function DesktopFacetLight({item, source, transform}) {
         <FacetLightDefinitions id={gradient}/>
         <g transform={transform}>
           <path d={source.d} fill={`url(#${gradient})`}/>
-          <path className="facet-light-edge" d={source.d} fill="none" stroke="#bdf4ff" strokeWidth="1.2" vectorEffect="non-scaling-stroke"/>
+          <path className="facet-light-edge" d={source.d} fill="none" stroke="#bdf4ff" strokeWidth="1.2" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
         </g>
       </svg>
     </div>

@@ -2,7 +2,7 @@
 (() => {
   const key = 'blux-facet-entry';
   const root = document.documentElement;
-  const ids = ['products', 'team', 'statements', 'about', 'contact'];
+  const ids = ['products', 'team', 'statements', 'events', 'about', 'contact'];
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const validPoints = points => Array.isArray(points) && points.length === 3 &&
     points.every(point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite));

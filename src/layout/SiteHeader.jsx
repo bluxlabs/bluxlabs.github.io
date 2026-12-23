@@ -2,6 +2,16 @@ import React, { useEffect, useRef } from 'react';
 import { ArrowIcon } from '@/components/ArrowIcon.jsx';
 import { PRODUCT_CATEGORIES } from '@/data/product-categories.js';
 
+function ChevronIcon() {
+  return (
+    <span className="nav-chevron" aria-hidden="true">
+      <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+        <path d="M1.25 1.25L5 4.75L8.75 1.25" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
 export function SiteHeader({ menu, setMenu, category }) {
   const headerRef = useRef(null);
 
@@ -46,7 +56,7 @@ export function SiteHeader({ menu, setMenu, category }) {
           }}
         >
           <summary className={category === 'products' ? 'active' : ''}>
-            Products <span>⌄</span>
+            Products <ChevronIcon />
           </summary>
           <div className="nav-panel">
             <a className="pointer-row" data-pointer-feedback="row" href="/products/">
@@ -77,7 +87,7 @@ export function SiteHeader({ menu, setMenu, category }) {
           }}
         >
           <summary className={['about', 'team'].includes(category) ? 'active' : ''}>
-            About <span>⌄</span>
+            About <ChevronIcon />
           </summary>
           <div className="nav-panel">
             <a className="pointer-row" data-pointer-feedback="row" href="/about/">
@@ -97,7 +107,7 @@ export function SiteHeader({ menu, setMenu, category }) {
           }}
         >
           <summary className={category === 'events' ? 'active' : ''}>
-            Events <span>⌄</span>
+            Events <ChevronIcon />
           </summary>
           <div className="nav-panel">
             <a className="pointer-row" data-pointer-feedback="row" href="/events/cns-2027/">

@@ -11,8 +11,8 @@ import '@/styles/pages/home-categories.css';
 
 const navigationFacets = [
   { id: 'products', title: 'Products', text: 'Tools around the experiment.', points: [[0, 643], [784, 269], [102, 1030]], color: '#0b192c', box: [80, 710, 170, 130] },
-  { id: 'team', title: 'Team members', text: 'Different disciplines. Shared questions.', points: [[102, 1030], [453, 638], [588, 1097]], color: '#0b192b', box: [305, 845, 172, 130] },
-  { id: 'statements', title: 'Statements', text: 'The ideas behind our work.', points: [[784, 269], [1122, 960], [1018, 1354]], color: '#0b192b', box: [960, 915, 130, 130] },
+  { id: 'team', title: 'Team members', text: 'Different disciplines. Shared questions.', points: [[102, 1030], [453.31, 638], [588, 1097]], color: '#0b192b', box: [305, 845, 172, 130] },
+  { id: 'events', title: 'Events', text: 'CNS 2027 & lab showcases.', points: [[784, 269], [1122, 960], [1018, 1354]], color: '#0b192b', box: [960, 915, 130, 130] },
   { id: 'about', title: 'About', text: 'Our mission and direction.', points: [[691, 737], [1018, 1354], [588, 1097]], color: '#1b427e', box: [685, 1010, 140, 130] },
   { id: 'contact', title: 'Bring us your experiment.', text: 'Let’s accelerate brain research.', points: [[0, 1013], [1018, 1354], [0, 1402]], color: '#0a1728', box: [80, 1200, 340, 150] },
 ];
@@ -64,6 +64,131 @@ function MobileFacets({ progress, reduced }) {
   );
 }
 
+const TOPO_VERTICES = [
+  { id: 'V0', x: 784, y: 269, primary: true },
+  { id: 'V1', x: 453.31, y: 638 },
+  { id: 'V2', x: 691, y: 737, primary: true },
+  { id: 'V3', x: 102, y: 1030 },
+  { id: 'V4', x: 588, y: 1097 },
+  { id: 'V5', x: 1018, y: 1354, primary: true },
+];
+
+// Barycenters of the 5 unfolded 2-simplices forming the Poincaré dual graph
+const DUAL_CENTROIDS = navigationFacets.map(f => [
+  (f.points[0][0] + f.points[1][0] + f.points[2][0]) / 3,
+  (f.points[0][1] + f.points[1][1] + f.points[2][1]) / 3,
+]);
+const DUAL_EDGES = [
+  [0, 1], // Products <-> Team
+  [1, 3], // Team <-> About
+  [3, 2], // About <-> Events
+  [1, 4], // Team <-> Contact
+  [3, 4], // About <-> Contact
+];
+
+function TopologicalField({ progress, reduced }) {
+  const p = reduced ? 1 : progress;
+  const dualOpacity = reduced ? 0.22 : clamp((p - 0.55) / 0.38) * 0.22;
+  const nodeOpacity = reduced ? 0.92 : clamp((p - 0.35) / 0.45) * 0.92;
+  return (
+    <svg className="spatial-art topo-field" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="topo-spine-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#39bdeb" stopOpacity="0" />
+          <stop offset="45%" stopColor="#8ce6ff" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#39bdeb" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="topo-hub-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#4ecbf7" stopOpacity="0.22" />
+          <stop offset="60%" stopColor="#1b6cb8" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#081321" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Soft manifold field luminescence around the logo singularity V0 and sink V5 */}
+      <circle cx="784" cy="269" r="320" fill="url(#topo-hub-glow)" opacity={0.55 + p * 0.35} />
+      <circle cx="1018" cy="1354" r="280" fill="url(#topo-hub-glow)" opacity={0.25 + p * 0.55} />
+
+      {/* Continuous Morse-theory topological level curves (saddle + source contours) */}
+      <g className="topo-contours" fill="none" stroke="#39bdeb" strokeWidth="0.65" vectorEffect="non-scaling-stroke">
+        <path d="M 0,760 C 260,640 520,560 784,269 C 890,560 980,820 1122,1010" opacity="0.16" />
+        <path d="M 0,860 C 290,740 530,680 735,455 C 835,690 930,975 1122,1150" opacity="0.13" />
+        <path d="M 0,955 C 310,860 520,820 691,737 C 815,910 910,1135 1065,1380" opacity="0.14" />
+        <path d="M 140,1402 C 340,1190 540,1085 691,920 C 830,770 960,655 1122,520" opacity="0.1" />
+        <path d="M 380,1402 C 555,1215 715,1120 845,980 C 950,865 1035,785 1122,700" opacity="0.11" />
+        {/* Concentric geodesic arcs radiating from the V0 prism origin */}
+        <circle cx="784" cy="269" r="145" opacity="0.15" strokeDasharray="3 6" />
+        <circle cx="784" cy="269" r="275" opacity="0.1" strokeDasharray="2 8" />
+        <circle cx="1018" cy="1354" r="165" opacity={0.14 * p} strokeDasharray="3 6" />
+      </g>
+
+      {/* Poincaré dual graph connecting the barycenters of adjacent 2-simplices */}
+      <g
+        className="topo-dual"
+        fill="none"
+        stroke="#73d9fa"
+        strokeWidth="0.8"
+        strokeDasharray="4 6"
+        vectorEffect="non-scaling-stroke"
+        opacity={dualOpacity}
+      >
+        {DUAL_EDGES.map(([a, b]) => (
+          <line
+            key={`${a}-${b}`}
+            x1={DUAL_CENTROIDS[a][0]}
+            y1={DUAL_CENTROIDS[a][1]}
+            x2={DUAL_CENTROIDS[b][0]}
+            y2={DUAL_CENTROIDS[b][1]}
+          />
+        ))}
+        {DUAL_CENTROIDS.map(([cx, cy], idx) => (
+          <circle key={idx} cx={cx} cy={cy} r="2.2" fill="#73d9fa" stroke="none" />
+        ))}
+      </g>
+
+      {/* Animated geodesic light pulses along the primary simplicial spine */}
+      <g fill="none" stroke="url(#topo-spine-grad)" strokeWidth="1.35" strokeLinecap="round" vectorEffect="non-scaling-stroke">
+        <path
+          className="topo-pulse topo-pulse-a"
+          d="M 0,643 L 784,269 L 691,737 L 1018,1354"
+          pathLength="100"
+          opacity={0.28 + p * 0.52}
+        />
+        <path
+          className="topo-pulse topo-pulse-b"
+          d="M 784,269 L 453.31,638 L 102,1030 L 588,1097 L 1018,1354"
+          pathLength="100"
+          opacity={0.15 + p * 0.55}
+        />
+        <path
+          className="topo-pulse topo-pulse-c"
+          d="M 784,269 L 1122,960 L 1018,1354 L 0,1402"
+          pathLength="100"
+          opacity={0.12 + p * 0.45}
+        />
+      </g>
+
+      {/* 0-simplex vertex nodes locked to exact shared simplicial intersections */}
+      <g className="topo-vertices" opacity={nodeOpacity}>
+        {TOPO_VERTICES.map(v => (
+          <g key={v.id} transform={`translate(${v.x}, ${v.y})`}>
+            <circle
+              className={v.primary ? 'topo-node-ring is-primary' : 'topo-node-ring'}
+              r={v.primary ? 9 : 6}
+              fill="none"
+              stroke="#62d2f7"
+              strokeWidth="0.8"
+              vectorEffect="non-scaling-stroke"
+              opacity={v.primary ? 0.55 : 0.35}
+            />
+            <circle r={v.primary ? 2.8 : 2} fill="#9fe8ff" />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 function SpatialOpening() {
   const ref = useRef(null);
   const [progress, setProgress] = useState(0);
@@ -99,21 +224,22 @@ function SpatialOpening() {
         <polygon className="desktop-paper" fill="#f5f6f8" points="0,64 784,269 0,643" />
         <polygon className="mobile-paper" fill="#f5f6f8" points="0,64 1122,269 0,880" />
         <polygon fill="#245dc3" points="784,269 1122,17 1122,577" />
-        <g stroke="#294b79" strokeWidth=".65">
-          <polygon fill="#0d2647" points="784,269 453,638 691,737" />
+        <g stroke="#294b79" strokeWidth=".65" strokeLinejoin="round">
+          <polygon fill="#0d2647" points="784,269 453.31,638 691,737" />
           <polygon fill="#153968" points="784,269 691,737 747,491" />
-          <polygon fill="#284d8a" points="691,737 788,922 1018,1354" />
           <polygon fill="#15325b" points="102,1030 588,1097 573,1150" />
           <polygon fill="#102849" points="588,1097 1018,1354 573,1150" />
-          <path fill="none" d="M784 269L1122 960L1018 1354L1122 1402M453 638L102 1030L0 1013" />
+          <path fill="none" d="M784 269L1122 960L1018 1354L1122 1402M453.31 638L102 1030L0 1013" />
         </g>
       </svg>
       <svg className="spatial-art moving-facets" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
         {navigationFacets.map((item, i) => {
-          const raw = reduced ? 1 : clamp((progress - i * 0.035) / 0.57);
+          const raw = reduced ? 1 : clamp((progress - i * 0.025) / 0.52);
           const t = raw * raw * (3 - 2 * raw);
           const source = brandFacets[i];
-          const origin = source.basis.map(([x, y]) => [743 + x * 0.08, 222 + y * 0.08]);
+          const logoScale = 82 / 1000;
+          const logoOffsetY = 222 + (95 - 82 * 1.1547) / 2;
+          const origin = source.basis.map(([x, y]) => [743 + x * logoScale, logoOffsetY + y * logoScale]);
           const target = item.points.map((pt, j) => pt.map((v, k) => origin[j][k] + (v - origin[j][k]) * t));
           return (
             <g key={item.id} data-facet={item.id} data-facet-points={JSON.stringify(target)}>
@@ -124,6 +250,7 @@ function SpatialOpening() {
                 fill={item.color}
                 stroke="#294b79"
                 strokeWidth=".7"
+                strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
               />
             </g>
@@ -134,10 +261,16 @@ function SpatialOpening() {
       {navigationFacets.map((item, i) => (
         <DesktopFacetLight key={item.id} item={item} source={brandFacets[i]} transform={affine(brandFacets[i].basis, item.points)} />
       ))}
+      <TopologicalField progress={progress} reduced={reduced} />
+      <div className="topo-hud" aria-hidden="true">
+        <span>M² // SIMPLICIAL MANIFOLD</span>
+        <span>χ = 1</span>
+        <span>φ = {(reduced ? 1 : progress).toFixed(2)}</span>
+      </div>
       <nav className="facet-navigation" aria-label="Explore Blux">
         {navigationFacets.map((item, i) => {
-          const raw = reduced ? 1 : clamp((progress - i * 0.035) / 0.57);
-          const opacity = reduced ? 1 : clamp((raw - 0.95) * 20);
+          const raw = reduced ? 1 : clamp((progress - i * 0.025) / 0.52);
+          const opacity = reduced ? 1 : clamp((raw - 0.94) * 18);
           return (
             <div
               className="facet-navigation-position"
@@ -241,8 +374,8 @@ function MobileSpatialOpening() {
           const t = raw * raw * (3 - 2 * raw);
           const source = brandFacets[i];
           const origin = source.basis.map(([x, z]) => [
-            306 + x * (48 / 1000) * 0.97656236,
-            182 + (56 - 48 * 1.1547) / 2 + z * (48 / 1000) * 0.97656251,
+            306 + x * (48 / 1000),
+            182 + (56 - 48 * 1.1547) / 2 + z * (48 / 1000),
           ]);
           const points = right ? [[390, y], [0, y + 180], [390, y + 500]] : [[0, y], [390, y + 180], [0, y + 500]];
           const target = points.map((p, j) => p.map((v, k) => origin[j][k] + (v - origin[j][k]) * t));
@@ -330,12 +463,12 @@ export function HomePage() {
           {PRODUCT_CATEGORIES.map(cat => (
             <article className="home-cat-card" key={cat.id}>
               <a
-                className={`home-cat-media ${cat.heroLight ? 'is-light' : ''}`}
+                className={`home-cat-media home-cat-media-${cat.id} ${cat.heroLight ? 'is-light' : ''}`}
                 href={`/products/?category=${cat.id}`}
                 aria-label={`Explore ${cat.label}`}
               >
                 {cat.heroImage ? (
-                  <img src={cat.heroImage} alt={cat.heroAlt} loading="lazy" decoding="async" />
+                  <img src={cat.heroImage} alt={cat.heroAlt} loading="eager" decoding="async" />
                 ) : (
                   <div className="home-cat-workflow" aria-hidden="true">
                     <span>01 · Experimental files &amp; metadata</span>

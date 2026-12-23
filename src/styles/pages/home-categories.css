@@ -1,77 +1,245 @@
-/* Homepage Product Category Showcase (replaces abstract brief above footer) */
+/* Topological manifold field & futuristic telemetry overlay on homepage */
+.topo-field {pointer-events: none; z-index: 1;}
+.facet-navigation {z-index: 2;}
+.spatial-slogan, .spatial-aside {z-index: 3;}
+
+.topo-pulse {stroke-dasharray: 14 86; stroke-dashoffset: 100;}
+.topo-pulse-a {animation: topo-flow 7.5s linear infinite;}
+.topo-pulse-b {animation: topo-flow 9.5s linear -3.2s infinite;}
+.topo-pulse-c {animation: topo-flow 11s linear -6.4s infinite;}
+
+.topo-node-ring.is-primary {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: topo-breathe 4.4s ease-in-out infinite;
+}
+
+.topo-hud {
+  position: absolute;
+  left: max(clamp(20px, 5vw, 64px), calc((100% - 1312px) / 2));
+  bottom: 22px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 12px;
+  border: 1px solid rgba(98, 210, 247, 0.22);
+  background: rgba(8, 19, 33, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: #88cae8;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.topo-hud span + span {padding-left: 14px; border-left: 1px solid rgba(98, 210, 247, 0.2);}
+
+@keyframes topo-flow {
+  from {stroke-dashoffset: 100;}
+  to {stroke-dashoffset: -100;}
+}
+@keyframes topo-breathe {
+  0%, 100% {opacity: .38; transform: scale(1);}
+  50% {opacity: .85; transform: scale(1.22);}
+}
+
+@media (max-width: 800px) {
+  .topo-hud {display: none;}
+}
+
+/* Homepage Product Category Showcase — Swiss-grid aligned with header & footer */
 .home-catalog {
-  padding: 88px clamp(20px, 5vw, 64px) 108px;
-  border-top: 1px solid #253a52;
-  background: linear-gradient(180deg, #091728 0%, #081321 100%);
+  position: relative;
+  padding: 88px max(clamp(20px, 5vw, 64px), calc((100% - 1312px) / 2)) 104px;
+  border-top: 1px solid #2b4c6e;
+  box-shadow: inset 0 1px 0 rgba(98, 210, 247, 0.22);
+  background:
+    radial-gradient(circle at 18% 0%, rgba(57, 189, 235, 0.08), transparent 42%),
+    radial-gradient(rgba(122, 199, 236, 0.1) 1px, transparent 1px),
+    linear-gradient(180deg, #0a192c 0%, #081321 100%);
+  background-size: 100% 100%, 28px 28px, 100% 100%;
 }
+
 .home-catalog-head {
-  max-width: 1312px; margin: 0 auto 44px;
-  display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin-bottom: 44px;
 }
+.home-catalog-head .eyebrow {color: #8cc9ec; margin: 0 0 10px;}
 .home-catalog-head h2 {
-  font-size: clamp(32px, 3.6vw, 54px); font-weight: 500; letter-spacing: -.04em;
-  line-height: 1.08; margin: 12px 0 0; max-width: 720px;
+  font-size: clamp(32px, 3.4vw, 52px);
+  font-weight: 500;
+  letter-spacing: -.04em;
+  line-height: 1.08;
+  margin: 0;
+  max-width: 720px;
 }
 .home-catalog-head h2 span {color: #62d2f7;}
-.home-catalog-links {display: flex; gap: 28px; flex-wrap: wrap;}
+.home-catalog-links {display: flex; gap: 28px; flex-wrap: wrap; align-items: center;}
 
 .home-cat-grid {
-  max-width: 1312px; margin: 0 auto;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
 }
-.home-cat-card {
-  display: flex; flex-direction: column;
-  border: 1px solid #2d4864; background: #0b1c30;
-  transition: border-color 180ms var(--motion-ease), transform 180ms var(--motion-ease);
-}
-.home-cat-card:hover {border-color: #5eb9e6; transform: translateY(-2px);}
 
+.home-cat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #2b4764;
+  background: linear-gradient(180deg, #0c1f35 0%, #0a192b 100%);
+  transition: border-color 200ms var(--motion-ease), transform 200ms var(--motion-ease), box-shadow 200ms var(--motion-ease);
+}
+.home-cat-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px -1px auto -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #62d2f7, transparent);
+  opacity: 0;
+  transition: opacity 240ms var(--motion-ease);
+  pointer-events: none;
+  z-index: 2;
+}
+.home-cat-card:hover::before {opacity: 1;}
+.home-cat-card:hover {
+  border-color: #62c5f0;
+  transform: translateY(-2px);
+  box-shadow: 0 18px 44px rgba(3, 10, 20, 0.55), 0 0 0 1px rgba(98, 210, 247, 0.14);
+}
+
+/* Uniform visual frames with safe default object-fit: contain so images never stretch */
 .home-cat-media {
-  display: block; position: relative; border-bottom: 1px solid #253f59; background: #091829;
+  display: block;
+  position: relative;
+  height: 236px;
+  border-bottom: 1px solid #26425e;
+  background: #081626;
   overflow: hidden;
 }
 .home-cat-media.is-light {background: #ffffff;}
-.home-cat-media img {display: block; width: 100%; height: 220px; object-fit: contain; padding: 18px;}
-.home-cat-workflow {
-  height: 220px; padding: 20px; display: flex; flex-direction: column; justify-content: center; gap: 8px;
-  background: linear-gradient(140deg, #102842, #091829);
+.home-cat-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 14px 18px;
+  transition: transform 320ms var(--motion-ease);
 }
-.home-cat-workflow > span {
-  display: block; padding: 9px 12px; border: 1px solid #2f5070; border-left: 3px solid #39bdeb;
-  background: #0a1a2d; font-size: 12px; color: #d8eeff;
+/* 01 Witness Engine dark workspace UI fills its dark viewport frame cleanly */
+.home-cat-media-witness-engine img {
+  object-fit: cover;
+  object-position: left center;
+  padding: 0;
 }
+/* 02 Commercial Witness Rig studio render stays uncropped and distortion-free at every width */
+.home-cat-media-behavioral-instruments {background: #ffffff;}
+.home-cat-media-behavioral-instruments img {
+  object-fit: contain;
+  padding: 12px 18px;
+}
+/* 03 Miniscope V4 Evo real hardware photo sits cleanly scaled on a crisp studio mat */
+.home-cat-media-neuroimaging-instruments {background: #ffffff;}
+.home-cat-media-neuroimaging-instruments img {
+  object-fit: contain;
+  padding: 12px 18px;
+}
+.home-cat-card:hover .home-cat-media img {transform: scale(1.035);}
 
-.home-cat-body {padding: 22px; display: flex; flex-direction: column; flex: 1;}
+.home-cat-body {
+  padding: 24px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
 .home-cat-kicker {
-  font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: .12em;
-  text-transform: uppercase; color: #7ac7ec; margin-bottom: 8px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #7ac7ec;
+  margin-bottom: 10px;
 }
+
+/* Lock title box height on desktop so descriptions, tags, and buttons align horizontally across all 3 cards */
 .home-cat-body h3 {
-  font-size: 24px; font-weight: 600; letter-spacing: -.03em; margin: 0 0 10px; color: #f3f8ff;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.03em;
+  min-height: 2.4em;
+  margin: 0 0 10px;
+  color: #f3f8ff;
 }
-.home-cat-body p {margin: 0 0 18px; font-size: 13px; line-height: 1.6; color: #91abc4;}
+.home-cat-body p {
+  margin: 0 0 20px;
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: #9ab3cc;
+}
 
-.home-cat-tags {display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px;}
+.home-cat-tags {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
 .home-cat-tags span {
-  font-size: 11px; padding: 3px 8px; border: 1px solid #2c4a66; background: #091727; color: #cce3f8;
+  font-size: 11px;
+  padding: 4px 9px;
+  border: 1px solid #2c4a66;
+  background: #081524;
+  color: #cbe3f8;
+  white-space: nowrap;
 }
 
-.home-cat-actions {margin-top: auto; display: flex; gap: 10px;}
-.home-cat-primary, .home-cat-ghost {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 40px; padding: 0 14px; font-size: 12px; font-weight: 600;
+.home-cat-actions {display: flex; gap: 10px;}
+.home-cat-primary,
+.home-cat-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
   transition: background 160ms, border-color 160ms, color 160ms;
 }
-.home-cat-primary {flex: 1; background: #39bdeb; color: #082338; border: 1px solid #39bdeb;}
+.home-cat-primary {
+  flex: 1;
+  background: #39bdeb;
+  color: #082338;
+  border: 1px solid #39bdeb;
+}
 .home-cat-primary:hover {background: #67d2f5; border-color: #67d2f5;}
 .home-cat-ghost {border: 1px solid #3a5a79; color: #b9d4ee;}
 .home-cat-ghost:hover {border-color: #9ddcff; color: #eef8ff;}
 
-@media (max-width: 1020px) {
+@media (max-width: 1080px) {
   .home-cat-grid {grid-template-columns: 1fr;}
-  .home-catalog {padding: 64px 6% 80px;}
+  .home-cat-media {height: clamp(220px, 34vw, 310px);}
+  .home-cat-body h3 {min-height: 0;}
+  .home-catalog {padding: 64px clamp(20px, 5vw, 40px) 80px;}
+}
+@media (max-width: 480px) {
+  .home-cat-body {padding: 20px 18px;}
+  .home-cat-actions {flex-direction: column;}
+  .home-cat-primary, .home-cat-ghost {width: 100%;}
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-cat-card {transition: none;}
+  .topo-pulse, .topo-node-ring {animation: none !important;}
+  .home-cat-card, .home-cat-card::before, .home-cat-media img {transition: none;}
   .home-cat-card:hover {transform: none;}
+  .home-cat-card:hover .home-cat-media img {transform: none;}
+  .home-cat-card:hover .home-cat-media-neuroimaging img {transform: none;}
 }

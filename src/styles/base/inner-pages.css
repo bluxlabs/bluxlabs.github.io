@@ -1,5 +1,29 @@
 /* One vocabulary, three tasks: select a process, meet a person, read an idea. */
 :root {--chapter-blue: #39bdeb; --chapter-ink: #082338;}
+
+/* Unified 1312px vertical gridline + crisp nav baseline across all viewports */
+.site-header {
+  padding-left: max(clamp(20px, 5vw, 64px), calc((100% - 1312px) / 2));
+  padding-right: max(clamp(20px, 5vw, 64px), calc((100% - 1312px) / 2));
+  background: rgba(8, 19, 33, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(130, 194, 240, 0.14);
+}
+.site-header nav > a,
+.site-header .nav-group summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  line-height: 1;
+}
+.site-header .nav-chevron {display: inline-flex; align-items: center; opacity: .78;}
+.site-footer {
+  padding-left: max(clamp(20px, 5vw, 64px), calc((100% - 1312px) / 2));
+  padding-right: max(clamp(20px, 5vw, 64px), calc((100% - 1312px) / 2));
+}
+
 .subpage {padding-top: clamp(100px, 7vw, 132px);}
 .subpage #main-content > .breadcrumb {width: min(100%, 1440px); margin-inline: auto; padding: 24px clamp(20px, 5vw, 64px) 12px;}
 .subpage #main-content > .section.team,

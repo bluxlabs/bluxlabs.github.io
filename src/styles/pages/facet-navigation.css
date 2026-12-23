@@ -94,7 +94,7 @@
   letter-spacing: 0;
 }
 
-.facet-link-statements h2 {font-size: 23px; letter-spacing: -.85px;}
+.facet-link-statements h2, .facet-link-events h2 {font-size: 23px; letter-spacing: -.85px;}
 .facet-link-about p {max-width: 125px; color: #d5e1f0;}
 .facet-link-about .facet-link-index, .facet-link-about .facet-link-arrow {color: #c7ddf5;}
 .facet-link-contact {max-width: 270px;}
@@ -108,9 +108,9 @@
 .facet-navigation .facet-link h2 {font-size: clamp(22px, 2.4vw, 48px); letter-spacing: -.045em;}
 .facet-navigation .facet-link-arrow {width: auto; height: auto; font-size: clamp(17px, 1.45vw, 29px);}
 .facet-navigation .facet-link p {max-width: 19ch; font-size: clamp(13px, 1vw, 20px); line-height: 1.5;}
-.facet-navigation .facet-link-statements h2 {font-size: clamp(17px, 2vw, 40px);}
-.facet-navigation .facet-link-statements .facet-link-index {padding-right: clamp(24px, 2vw, 38px);}
-.facet-navigation .facet-link-statements .facet-link-arrow {position: absolute; right: 6px; top: 4px;}
+.facet-navigation .facet-link-statements h2, .facet-navigation .facet-link-events h2 {font-size: clamp(17px, 2vw, 40px);}
+.facet-navigation .facet-link-statements .facet-link-index, .facet-navigation .facet-link-events .facet-link-index {padding-right: clamp(24px, 2vw, 38px);}
+.facet-navigation .facet-link-statements .facet-link-arrow, .facet-navigation .facet-link-events .facet-link-arrow {position: absolute; right: 6px; top: 4px;}
 .facet-navigation .facet-link-contact {max-width: 340px;}
 .facet-navigation .facet-link-contact p {max-width: none;}
 
@@ -120,12 +120,12 @@
   .facet-navigation .facet-link-heading {gap: 4px; margin-bottom: 8px;}
   .facet-navigation .facet-link-arrow {font-size: 15px;}
   .facet-navigation .facet-link-products h2 {font-size: 20px;}
-  .facet-navigation .facet-link-statements {min-height: 0; padding-block: 6px;}
-  .facet-navigation .facet-link-statements .facet-link-index {margin-bottom: 10px;}
-  .facet-navigation .facet-link-statements .facet-link-heading {margin-bottom: 8px;}
-  .facet-navigation .facet-link-statements h2 {font-size: 16px;}
+  .facet-navigation .facet-link-statements, .facet-navigation .facet-link-events {min-height: 0; padding-block: 6px;}
+  .facet-navigation .facet-link-statements .facet-link-index, .facet-navigation .facet-link-events .facet-link-index {margin-bottom: 10px;}
+  .facet-navigation .facet-link-statements .facet-link-heading, .facet-navigation .facet-link-events .facet-link-heading {margin-bottom: 8px;}
+  .facet-navigation .facet-link-statements h2, .facet-navigation .facet-link-events h2 {font-size: 16px;}
   .facet-navigation-position:has(.facet-link-about) {--facet-shift-x: -.89127%; --facet-shift-y: -1.78317%;}
-  .facet-navigation-position:has(.facet-link-statements) {--facet-shift-y: -.28531%;}
+  .facet-navigation-position:has(.facet-link-statements), .facet-navigation-position:has(.facet-link-events) {--facet-shift-y: -.28531%;}
 }
 
 .facet-link:focus-visible {
@@ -150,7 +150,7 @@
   .facet-link-mobile h2 {font-size: 29px;}
   .facet-link-mobile .facet-link-arrow {font-size: 19px; width: 23px;}
   .facet-link-mobile p {font-size: 13.5px; max-width: 172px;}
-  .facet-link-mobile.facet-link-statements h2 {font-size: 27px;}
+  .facet-link-mobile.facet-link-statements h2, .facet-link-mobile.facet-link-events h2 {font-size: 27px;}
 }
 
 @media (prefers-reduced-motion: reduce) {
