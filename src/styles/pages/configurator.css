@@ -167,7 +167,7 @@
 /* STICKY BOTTOM ACTION BAR (Basler Product Action Bar) */
 .cfg-action-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  background: #0a1a2df5; border-top: 1px solid #385a7a; backdrop-filter: blur(14px);
+  background: #0a1a2df5; border-top: 1px solid #385a7a; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   padding: 12px 6%;
 }
 .cfg-action-bar-inner {

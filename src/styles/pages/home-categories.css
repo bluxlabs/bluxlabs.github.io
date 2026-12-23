@@ -9,8 +9,6 @@
 .topo-pulse-c {animation: topo-flow 11s linear -6.4s infinite;}
 
 .topo-node-ring.is-primary {
-  transform-box: fill-box;
-  transform-origin: center;
   animation: topo-breathe 4.4s ease-in-out infinite;
 }
 
@@ -41,8 +39,8 @@
   to {stroke-dashoffset: -100;}
 }
 @keyframes topo-breathe {
-  0%, 100% {opacity: .38; transform: scale(1);}
-  50% {opacity: .85; transform: scale(1.22);}
+  0%, 100% {opacity: .32; stroke-width: .7px;}
+  50% {opacity: .92; stroke-width: 1.5px;}
 }
 
 @media (max-width: 800px) {

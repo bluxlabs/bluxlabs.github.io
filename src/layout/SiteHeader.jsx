@@ -32,6 +32,14 @@ export function SiteHeader({ menu, setMenu, category }) {
     };
   }, [setMenu]);
 
+  const closeSiblings = event => {
+    const current = event.currentTarget;
+    if (!current.open) return;
+    headerRef.current?.querySelectorAll('details[open]').forEach(el => {
+      if (el !== current) el.open = false;
+    });
+  };
+
   return (
     <header className="site-header" ref={headerRef}>
       <a href="/" className="brand" aria-label="Blux home">
@@ -51,6 +59,7 @@ export function SiteHeader({ menu, setMenu, category }) {
         <details
           name="primary-navigation"
           className="nav-group"
+          onToggle={closeSiblings}
           onKeyDown={e => {
             if (e.key === 'Escape') e.currentTarget.open = false;
           }}
@@ -82,6 +91,7 @@ export function SiteHeader({ menu, setMenu, category }) {
         <details
           name="primary-navigation"
           className="nav-group"
+          onToggle={closeSiblings}
           onKeyDown={e => {
             if (e.key === 'Escape') e.currentTarget.open = false;
           }}
@@ -102,6 +112,7 @@ export function SiteHeader({ menu, setMenu, category }) {
         <details
           name="primary-navigation"
           className="nav-group"
+          onToggle={closeSiblings}
           onKeyDown={e => {
             if (e.key === 'Escape') e.currentTarget.open = false;
           }}

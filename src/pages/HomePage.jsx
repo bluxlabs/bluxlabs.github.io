@@ -103,8 +103,13 @@ function TopologicalField({ progress, reduced }) {
           <stop offset="60%" stopColor="#1b6cb8" stopOpacity="0.06" />
           <stop offset="100%" stopColor="#081321" stopOpacity="0" />
         </radialGradient>
+        <mask id="topo-exclude-paper" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1122" height="1402">
+          <rect width="1122" height="1402" fill="white" />
+          <polygon points="0,64 784,269 0,643" fill="black" />
+        </mask>
       </defs>
 
+      <g mask="url(#topo-exclude-paper)">
       {/* Soft manifold field luminescence around the logo singularity V0 and sink V5 */}
       <circle cx="784" cy="269" r="320" fill="url(#topo-hub-glow)" opacity={0.55 + p * 0.35} />
       <circle cx="1018" cy="1354" r="280" fill="url(#topo-hub-glow)" opacity={0.25 + p * 0.55} />
@@ -184,6 +189,7 @@ function TopologicalField({ progress, reduced }) {
             <circle r={v.primary ? 2.8 : 2} fill="#9fe8ff" />
           </g>
         ))}
+      </g>
       </g>
     </svg>
   );
