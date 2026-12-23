@@ -1,0 +1,239 @@
+import React from 'react';
+import { ArrowIcon } from '@/components/ArrowIcon.jsx';
+import { SHIPPING_REGIONS, formatCurrency } from '@/data/configurator-catalog.js';
+
+function formatDateIso(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+export function QuoteModal({
+  buyer,
+  setBuyer,
+  config,
+  onPatchConfig,
+  computed,
+  quoteNumber,
+  issueDate,
+  validUntilDate,
+  onSwitchToPo,
+}) {
+  return (
+    <div className="cfg-quote-layout">
+      <div className="cfg-quote-form">
+        <p className="eyebrow">INSTITUTIONAL DETAILS</p>
+        <div className="cfg-form-grid">
+          <label>
+            <span>Institution / Lab *</span>
+            <input
+              type="text"
+              value={buyer.institution}
+              onChange={e => setBuyer(p => ({ ...p, institution: e.target.value }))}
+              placeholder="University / Research Institute"
+            />
+          </label>
+          <label>
+            <span>PI or Buyer Name *</span>
+            <input
+              type="text"
+              value={buyer.piName}
+              onChange={e => setBuyer(p => ({ ...p, piName: e.target.value }))}
+              placeholder="Dr. Jane Doe"
+            />
+          </label>
+          <label>
+            <span>Institutional Email *</span>
+            <input
+              type="email"
+              value={buyer.email}
+              onChange={e => setBuyer(p => ({ ...p, email: e.target.value }))}
+              placeholder="j.doe@university.edu"
+            />
+          </label>
+          <label>
+            <span>US Tax-Exempt / EU VAT ID</span>
+            <input
+              type="text"
+              value={buyer.taxId}
+              onChange={e => setBuyer(p => ({ ...p, taxId: e.target.value }))}
+              placeholder="Optional"
+            />
+          </label>
+          <label>
+            <span>Destination Region</span>
+            <select value={config.region} onChange={e => onPatchConfig({ region: e.target.value })}>
+              {SHIPPING_REGIONS.map(r => (
+                <option key={r.id} value={r.id}>
+                  {r.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>City &amp; Postal</span>
+            <input
+              type="text"
+              value={buyer.cityPostal}
+              onChange={e => setBuyer(p => ({ ...p, cityPostal: e.target.value }))}
+              placeholder="Irvine, CA 92697"
+            />
+          </label>
+          <label className="is-full">
+            <span>Preferred Settlement</span>
+            <select value={buyer.paymentPref} onChange={e => setBuyer(p => ({ ...p, paymentPref: e.target.value }))}>
+              <option value="po_net30">Institutional PO (0% fee · Net 30 subject to verification)</option>
+              <option value="wire">Bank Wire Transfer (0% fee)</option>
+              <option value="stripe">Credit Card (Stripe)</option>
+            </select>
+          </label>
+          <label className="is-full">
+            <span>Notes (Grant / Experimental Requirements)</span>
+            <textarea
+              rows="2"
+              value={buyer.notes}
+              onChange={e => setBuyer(p => ({ ...p, notes: e.target.value }))}
+              placeholder="Optional grant code or setup notes..."
+            />
+          </label>
+        </div>
+
+        <div className="cfg-quote-actions">
+          <button type="button" className="cfg-btn-primary" onClick={() => window.print()}>
+            <span>Print / Save A4 PDF</span>
+            <ArrowIcon />
+          </button>
+          <button type="button" className="cfg-btn-secondary" onClick={onSwitchToPo}>
+            <span>Upload Signed PO (0% Fee)</span>
+            <ArrowIcon />
+          </button>
+        </div>
+      </div>
+
+      <div className="cfg-pdf-preview-wrap">
+        <section className="cfg-pdf-sheet" id="blux-formal-quote-sheet" aria-label="Formal PDF Quote Preview">
+          <div className="pdf-head">
+            <div className="pdf-brand">
+              <img src="/assets/logo.svg" alt="Blux Inc." />
+              <div>
+                <strong>Blux Inc.</strong>
+                <span>bluxlabs.com · sales@bluxlabs.com</span>
+                <span>[Registered Address &amp; EIN — pending CFO F-01]</span>
+              </div>
+            </div>
+            <div className="pdf-meta">
+              <span className="pdf-tag">FORMAL QUOTATION · PROTOTYPE</span>
+              <dl>
+                <div>
+                  <dt>Quote #</dt>
+                  <dd className="cfg-mono">{quoteNumber}</dd>
+                </div>
+                <div>
+                  <dt>Issued</dt>
+                  <dd className="cfg-mono">{formatDateIso(issueDate)}</dd>
+                </div>
+                <div>
+                  <dt>Valid Until</dt>
+                  <dd className="cfg-mono">{formatDateIso(validUntilDate)} (30d)</dd>
+                </div>
+                <div>
+                  <dt>Currency</dt>
+                  <dd className="cfg-mono">{config.currency}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <div className="pdf-billto">
+            <div>
+              <span className="pdf-kicker">PREPARED FOR</span>
+              <strong>{buyer.institution || 'Institution / Laboratory Name'}</strong>
+              <p>{buyer.piName || 'Principal Investigator / Buyer'}</p>
+              <p>{buyer.email || 'institutional-email@university.edu'}</p>
+              <p>
+                {buyer.cityPostal || 'City, Postal'} · {computed.shippingRegion.label}
+              </p>
+              {buyer.taxId && <p className="cfg-mono">Tax-Exempt / VAT ID: {buyer.taxId}</p>}
+            </div>
+            <div>
+              <span className="pdf-kicker">TERMS</span>
+              <p>
+                <strong>Method:</strong>{' '}
+                {buyer.paymentPref === 'po_net30'
+                  ? 'Institutional PO / Wire (0% fee)'
+                  : buyer.paymentPref === 'wire'
+                    ? 'Bank Wire Transfer (0% fee)'
+                    : 'Stripe Card Checkout'}
+              </p>
+              <p>
+                <strong>W-9 &amp; Wire:</strong> Issued with formal invoice upon PO verification.
+              </p>
+              <p>
+                <strong>Warranty:</strong> 12-month limited hardware warranty.
+              </p>
+            </div>
+          </div>
+
+          <table className="pdf-table">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Description</th>
+                <th>Qty</th>
+                <th>Unit</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {computed.lines.map(line => (
+                <tr key={`${line.sku}-${line.name}`}>
+                  <td className="cfg-mono">{line.sku}</td>
+                  <td>
+                    <strong>{line.name}</strong>
+                    <small>{line.variantLabel}</small>
+                  </td>
+                  <td className="cfg-mono">{line.quantity}</td>
+                  <td className="cfg-mono">{formatCurrency(line.unitUsd, config.currency)}</td>
+                  <td className="cfg-mono">{formatCurrency(line.lineUsd, config.currency)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div className="pdf-totals">
+            <div>
+              <span>Hardware Subtotal</span>
+              <strong className="cfg-mono">
+                {formatCurrency(computed.subtotalUsd, config.currency)}
+                {computed.hasQuoteOnly ? ' + Custom' : ''}
+              </strong>
+            </div>
+            <div>
+              <span>Est. Express Shipping ({computed.shippingRegion.id})</span>
+              <span className="cfg-mono">
+                {computed.hasQuoteOnly ? 'TBD on Invoice' : formatCurrency(computed.shippingUsd, config.currency)}
+              </span>
+            </div>
+            <div className="pdf-grand">
+              <span>Total Estimate (Excl. Tax / Duties)</span>
+              <strong className="cfg-mono">
+                {computed.hasQuoteOnly ? 'Custom Review' : formatCurrency(computed.estimatedTotalUsd, config.currency)}
+              </strong>
+            </div>
+          </div>
+
+          {buyer.notes && (
+            <div className="pdf-notes">
+              <span className="pdf-kicker">NOTES</span>
+              <p>{buyer.notes}</p>
+            </div>
+          )}
+
+          <div className="pdf-footer">
+            <p>
+              Prototype estimate only — final prices confirmed upon catalog launch. Excludes local sales tax, VAT, and destination import customs duties. Based on the open-source Miniscope V4 design by the Aharoni Lab, UCLA (GPL-3.0). For Research Use Only (RUO).
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

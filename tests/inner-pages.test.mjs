@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {workflowKeyIndex, readingPosition} from '../src/inner-page-state.js';
+import {workflowKeyIndex, readingPosition} from '../src/lib/inner-page-state.js';
 
 test('workflow keyboard selection wraps and supports first and last steps', () => {
   assert.equal(workflowKeyIndex('ArrowRight', 2, 3), 0);

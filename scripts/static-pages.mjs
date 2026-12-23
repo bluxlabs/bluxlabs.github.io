@@ -1,28 +1,82 @@
-import {profileAliases} from '../src/profile-aliases.js';
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
-import {productAliases} from '../src/products.js';
-import {pages,renderPage,sitemap,robots,escape} from './seo.mjs';
-const appPages=pages();
-const routes=appPages.map(p=>[p.route,p.title,p.description]);
-const html=readFileSync('dist/client/index.html','utf8');
-if(!html.includes('<div id="root"></div>'))throw new Error('index.html shell is missing the empty #root container');
-for(const page of appPages){const folder='dist/client'+page.route;mkdirSync(folder,{recursive:true});writeFileSync(folder+'index.html',renderPage(html,page));}
-for(const [oldPath,newPath] of Object.entries({...productAliases,...profileAliases})) {
- const folder='dist/client'+oldPath+'/';mkdirSync(folder,{recursive:true});
- const target=newPath+'/';
- const isProfile=oldPath.startsWith('/team/');
- const isMiniscope=newPath==='/products/miniscope-v4evo';
- const redirectTitle=isProfile?'Hancheng Tong | Blux Labs':isMiniscope?'Miniscope V4Evo | Blux Labs':'Witness System | Blux Labs';
- const redirectMessage=isProfile?'This team profile now uses the name Hancheng Tong.':isMiniscope?'Blux’s Miniscope V4 edition is now named Miniscope V4Evo.':'This product is now part of Witness System.';
- const redirectLink=isProfile?'Continue to the updated team profile':isMiniscope?'Continue to Miniscope V4Evo':'Continue to the updated product page';
- writeFileSync(folder+'index.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(redirectTitle)}</title><link rel="canonical" href="https://bluxlabs.com${target}"><meta http-equiv="refresh" content="0;url=${target}"></head><body><p>${escape(redirectMessage)} <a href="${target}">${escape(redirectLink)}</a>.</p><script>location.replace(${JSON.stringify(target)}+location.search+location.hash)</script></body></html>`);
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { getStaticRoutes, personAliases, productAliases, STANDALONE_ROUTES } from '../src/app/route-manifest.js';
+
+const SITE = 'https://bluxlabs.com';
+const escape = value =>
+  value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const routes = getStaticRoutes();
+const html = readFileSync('dist/client/index.html', 'utf8');
+
+for (const [route, title, description] of routes) {
+  const folder = `dist/client${route}`;
+  mkdirSync(folder, { recursive: true });
+  const canonical = `${SITE}${route}`;
+  writeFileSync(
+    `${folder}index.html`,
+    html
+      .replace(/<title>.*?<\/title>/, `<title>${escape(title)}</title>`)
+      .replace(
+        '</head>',
+        `<link rel="canonical" href="${escape(canonical)}" />\n<meta name="description" content="${escape(description)}" />\n<meta property="og:title" content="${escape(title)}" />\n<meta property="og:description" content="${escape(description)}" />\n<meta property="og:url" content="${escape(canonical)}" />\n</head>`
+      )
+  );
 }
-writeFileSync('dist/client/404.html' ,html.replace(/<title>.*?<\/title>/,'<title>Page not found | Blux Labs</title>').replace('</head>','<meta name="robots" content="noindex" />\n</head>'));
-mkdirSync('review',{recursive:true});
+
+for (const [oldPath, newPath] of Object.entries(productAliases)) {
+  const folder = `dist/client${oldPath}/`;
+  mkdirSync(folder, { recursive: true });
+  const target = `${newPath}/`;
+  const redirectTitle = newPath.includes('miniscope') ? 'Miniscope V4 Evo | Blux Labs' : 'Witness System | Blux Labs';
+  writeFileSync(
+    `${folder}index.html`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${redirectTitle}</title><link rel="canonical" href="${SITE}${target}"><meta http-equiv="refresh" content="0;url=${target}"></head><body><p>This product page has moved. <a href="${target}">Continue to the updated product page</a>.</p><script>location.replace(${JSON.stringify(target)}+location.search+location.hash)</script></body></html>`
+  );
+}
+
+for (const [oldPath, newPath] of Object.entries(personAliases)) {
+  const folder = `dist/client${oldPath}/`;
+  mkdirSync(folder, { recursive: true });
+  const target = `${newPath}/`;
+  writeFileSync(
+    `${folder}index.html`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hancheng Tong | Blux Labs</title><link rel="canonical" href="${SITE}${target}"><meta http-equiv="refresh" content="0;url=${target}"></head><body><p>Profile moved. <a href="${target}">Continue to Hancheng Tong’s profile</a>.</p><script>location.replace(${JSON.stringify(target)}+location.search+location.hash)</script></body></html>`
+  );
+}
+
+writeFileSync(
+  'dist/client/404.html',
+  html
+    .replace(/<title>.*?<\/title>/, '<title>Page not found | Blux Labs</title>')
+    .replace('</head>', '<meta name="robots" content="noindex" />\n</head>')
+);
+
+mkdirSync('review', { recursive: true });
 // Event pages are authored in public/ and copied intact by Vite.
-const standaloneRoutes=['/events/', '/events/cns-2027/', '/events/neuroscience-2026/'];
-for(const route of standaloneRoutes)readFileSync('dist/client'+route+'index.html','utf8');
-writeFileSync('dist/client/sitemap.xml',sitemap([...routes.map(r=>r[0]),...standaloneRoutes]));
-writeFileSync('dist/client/robots.txt',robots());
-writeFileSync('review/routes.json',JSON.stringify([...routes.map(r=>r[0]),...Object.keys({...productAliases,...profileAliases}).map(p=>p+'/'),...standaloneRoutes],null,2));
-console.log(`Prepared ${routes.length} app pages, ${standaloneRoutes.length} standalone event page, sitemap.xml and robots.txt.`);
+for (const route of STANDALONE_ROUTES) {
+  readFileSync(`dist/client${route}index.html`, 'utf8');
+}
+
+const allIndexedRoutes = [...routes.map(r => r[0]), ...STANDALONE_ROUTES];
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allIndexedRoutes
+  .map(r => `  <url><loc>${SITE}${r}</loc></url>`)
+  .join('\n')}\n</urlset>\n`;
+writeFileSync('dist/client/sitemap.xml', sitemapXml);
+writeFileSync('dist/client/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+
+writeFileSync(
+  'review/routes.json',
+  JSON.stringify(
+    [
+      ...routes.map(r => r[0]),
+      ...Object.keys(productAliases).map(p => `${p}/`),
+      ...Object.keys(personAliases).map(p => `${p}/`),
+      ...STANDALONE_ROUTES,
+    ],
+    null,
+    2
+  )
+);
+console.log(
+  `Prepared ${routes.length} app pages, ${STANDALONE_ROUTES.length} standalone event pages, sitemap.xml and robots.txt.`
+);
