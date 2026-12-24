@@ -64,32 +64,216 @@ function MobileFacets({ progress, reduced }) {
   );
 }
 
-const TOPO_VERTICES = [
-  { id: 'V0', x: 784, y: 269, primary: true },
-  { id: 'V1', x: 453.31, y: 638 },
-  { id: 'V2', x: 691, y: 737, primary: true },
-  { id: 'V3', x: 102, y: 1030 },
-  { id: 'V4', x: 588, y: 1097 },
-  { id: 'V5', x: 1018, y: 1354, primary: true },
+const facetClipPath = points =>
+  `polygon(${points.map(([x, y]) => `${((x / 1122) * 100).toFixed(4)}% ${((y / 1402) * 100).toFixed(4)}%`).join(', ')})`;
+
+// Build a deterministic self-similar hexagonal + equilateral triangular tessellation
+// anchored at the Blux prism origin V0 (784, 269) for translucent depth behind the glass facets.
+function buildSelfSimilarHexTriLattice() {
+  const originX = 784;
+  const originY = 269;
+  const R = 164;
+  const dx = Math.sqrt(3) * R;
+  const dy = 1.5 * R;
+
+  const macroEdges = [];
+  const subEdges = [];
+  const microEdges = [];
+  const glassShards = [];
+  const seenMacro = new Set();
+
+  const fmt = n => Number(n.toFixed(1));
+  const addMacroEdge = (a, b) => {
+    const k1 = `${Math.round(a[0] * 10)},${Math.round(a[1] * 10)}`;
+    const k2 = `${Math.round(b[0] * 10)},${Math.round(b[1] * 10)}`;
+    const key = k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+    if (seenMacro.has(key)) return;
+    seenMacro.add(key);
+    macroEdges.push(`M${fmt(a[0])},${fmt(a[1])}L${fmt(b[0])},${fmt(b[1])}`);
+  };
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const triPath = (a, b, c) =>
+    `M${fmt(a[0])},${fmt(a[1])}L${fmt(b[0])},${fmt(b[1])}L${fmt(c[0])},${fmt(c[1])}Z`;
+
+  for (let r = -1; r <= 6; r++) {
+    for (let q = -4; q <= 2; q++) {
+      const cx = originX + q * dx + (r & 1 ? dx / 2 : 0);
+      const cy = originY + r * dy;
+      if (cx < -R * 1.2 || cx > 1122 + R * 1.2 || cy < -R * 1.2 || cy > 1402 + R * 1.2) continue;
+
+      const center = [cx, cy];
+      const verts = Array.from({ length: 6 }, (_, k) => {
+        const angle = ((-90 + k * 60) * Math.PI) / 180;
+        return [cx + R * Math.cos(angle), cy + R * Math.sin(angle)];
+      });
+
+      const distV0 = Math.hypot(cx - 784, cy - 269);
+      const distV2 = Math.hypot(cx - 691, cy - 737);
+      const distV5 = Math.hypot(cx - 1018, cy - 1354);
+      const hasSubdivision = (Math.abs(q) + Math.abs(r)) % 2 === 0 || distV0 < 300 || distV2 < 260 || distV5 < 260;
+      const hasMicro = distV0 < 10 || (q === 0 && r === 2);
+
+      for (let k = 0; k < 6; k++) {
+        const v1 = verts[k];
+        const v2 = verts[(k + 1) % 6];
+        addMacroEdge(v1, v2);
+        addMacroEdge(center, v1);
+
+        if (hasSubdivision) {
+          const m1 = mid(center, v1);
+          const m2 = mid(v1, v2);
+          const m3 = mid(v2, center);
+          subEdges.push(triPath(m1, m2, m3));
+
+          if ((k + Math.abs(q) + Math.abs(r)) % 3 === 0) {
+            glassShards.push({
+              points: `${fmt(m1[0])},${fmt(m1[1])} ${fmt(m2[0])},${fmt(m2[1])} ${fmt(m3[0])},${fmt(m3[1])}`,
+              opacity: distV0 < 320 ? 0.05 : 0.032,
+            });
+          }
+
+          if (hasMicro) {
+            const mm1 = mid(center, m1);
+            const mm2 = mid(m1, m3);
+            const mm3 = mid(m3, center);
+            microEdges.push(triPath(mm1, mm2, mm3));
+          }
+        }
+      }
+    }
+  }
+
+  return {
+    macroPath: macroEdges.join(''),
+    subPath: subEdges.join(''),
+    microPath: microEdges.join(''),
+    glassShards,
+  };
+}
+
+const HEX_TRI_LATTICE = buildSelfSimilarHexTriLattice();
+
+// Geodesic light pulses along the exact shared simplicial seams + synchronized pass-through vertex bloom
+const INTERIOR_VERTEX_KEYS = new Set([
+  '784,269',
+  '453.31,638',
+  '691,737',
+  '102,1030',
+  '588,1097',
+  '1018,1354',
+]);
+
+const PULSE_SPECS = [
+  {
+    id: 'a',
+    className: 'topo-pulse topo-pulse-a',
+    duration: 7.5,
+    delay: 0,
+    baseOpacity: 0.28,
+    progressOpacity: 0.54,
+    points: [[0, 643], [784, 269], [691, 737], [1018, 1354]],
+  },
+  {
+    id: 'b',
+    className: 'topo-pulse topo-pulse-b',
+    duration: 9.5,
+    delay: -3.2,
+    baseOpacity: 0.16,
+    progressOpacity: 0.56,
+    points: [[784, 269], [453.31, 638], [102, 1030], [588, 1097], [1018, 1354]],
+  },
+  {
+    id: 'c',
+    className: 'topo-pulse topo-pulse-c',
+    duration: 11.0,
+    delay: -6.4,
+    baseOpacity: 0.14,
+    progressOpacity: 0.46,
+    points: [[784, 269], [1122, 960], [1018, 1354], [0, 1402]],
+  },
 ];
 
-// Barycenters of the 5 unfolded 2-simplices forming the Poincaré dual graph
-const DUAL_CENTROIDS = navigationFacets.map(f => [
-  (f.points[0][0] + f.points[1][0] + f.points[2][0]) / 3,
-  (f.points[0][1] + f.points[1][1] + f.points[2][1]) / 3,
-]);
-const DUAL_EDGES = [
-  [0, 1], // Products <-> Team
-  [1, 3], // Team <-> About
-  [3, 2], // About <-> Events
-  [1, 4], // Team <-> Contact
-  [3, 4], // About <-> Contact
-];
+// Exact synchronization: pulse dash (len=14) travels offset 14 -> -114 (span=128).
+// Dash center crosses path coordinate s (0..100) at normalized time u = (s + 7) / 128.
+// Bloom keyframes peak at u_peak = 0.055 and return to 0 at 0.115.
+const PULSE_DATA = PULSE_SPECS.map(spec => {
+  const cum = [0];
+  for (let i = 1; i < spec.points.length; i++) {
+    const [x0, y0] = spec.points[i - 1];
+    const [x1, y1] = spec.points[i];
+    cum.push(cum[i - 1] + Math.hypot(x1 - x0, y1 - y0));
+  }
+  const total = cum[cum.length - 1] || 1;
+  const d = spec.points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x},${y}`).join(' ');
+  const flares = [];
+  spec.points.forEach(([x, y], idx) => {
+    const key = `${x},${y}`;
+    if (!INTERIOR_VERTEX_KEYS.has(key)) return;
+    const s = (cum[idx] / total) * 100;
+    const uHit = (s + 7) / 128;
+    let flareDelay = spec.delay + (uHit - 0.055) * spec.duration;
+    while (flareDelay > 0) flareDelay -= spec.duration;
+    while (flareDelay <= -spec.duration) flareDelay += spec.duration;
+    flares.push({
+      id: `${spec.id}-${idx}`,
+      x,
+      y,
+      primary: key === '784,269' || key === '691,737' || key === '1018,1354',
+      duration: spec.duration,
+      delay: Number(flareDelay.toFixed(3)),
+    });
+  });
+  return { ...spec, d, flares };
+});
+
+function SelfSimilarHexTriLattice() {
+  return (
+    <svg className="spatial-art hex-tri-lattice" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="hex-lattice-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#4ecbf7" stopOpacity="0.18" />
+          <stop offset="55%" stopColor="#1b6cb8" stopOpacity="0.05" />
+          <stop offset="100%" stopColor="#081321" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="784" cy="269" r="340" fill="url(#hex-lattice-glow)" />
+      <circle cx="1018" cy="1354" r="280" fill="url(#hex-lattice-glow)" opacity="0.65" />
+      <g>
+        {HEX_TRI_LATTICE.glassShards.map((shard, i) => (
+          <polygon key={i} points={shard.points} fill="#4dc8f5" fillOpacity={shard.opacity} />
+        ))}
+      </g>
+      <path
+        d={HEX_TRI_LATTICE.macroPath}
+        fill="none"
+        stroke="#4db8e6"
+        strokeWidth="0.6"
+        strokeOpacity="0.12"
+        vectorEffect="non-scaling-stroke"
+      />
+      <path
+        d={HEX_TRI_LATTICE.subPath}
+        fill="none"
+        stroke="#6ad6fa"
+        strokeWidth="0.55"
+        strokeOpacity="0.14"
+        vectorEffect="non-scaling-stroke"
+      />
+      <path
+        d={HEX_TRI_LATTICE.microPath}
+        fill="none"
+        stroke="#92e4ff"
+        strokeWidth="0.55"
+        strokeOpacity="0.18"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
 
 function TopologicalField({ progress, reduced }) {
   const p = reduced ? 1 : progress;
-  const dualOpacity = reduced ? 0.22 : clamp((p - 0.55) / 0.38) * 0.22;
-  const nodeOpacity = reduced ? 0.92 : clamp((p - 0.35) / 0.45) * 0.92;
+  const flareGroupOpacity = reduced ? 0 : clamp((p - 0.15) / 0.45);
   return (
     <svg className="spatial-art topo-field" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -98,10 +282,11 @@ function TopologicalField({ progress, reduced }) {
           <stop offset="45%" stopColor="#8ce6ff" stopOpacity="0.95" />
           <stop offset="100%" stopColor="#39bdeb" stopOpacity="0" />
         </linearGradient>
-        <radialGradient id="topo-hub-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#4ecbf7" stopOpacity="0.22" />
-          <stop offset="60%" stopColor="#1b6cb8" stopOpacity="0.06" />
-          <stop offset="100%" stopColor="#081321" stopOpacity="0" />
+        <radialGradient id="topo-vertex-bloom-grad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#e8fbff" stopOpacity="0.95" />
+          <stop offset="24%" stopColor="#74dfff" stopOpacity="0.62" />
+          <stop offset="58%" stopColor="#2caee8" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#2caee8" stopOpacity="0" />
         </radialGradient>
         <mask id="topo-exclude-paper" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1122" height="1402">
           <rect width="1122" height="1402" fill="white" />
@@ -110,86 +295,38 @@ function TopologicalField({ progress, reduced }) {
       </defs>
 
       <g mask="url(#topo-exclude-paper)">
-      {/* Soft manifold field luminescence around the logo singularity V0 and sink V5 */}
-      <circle cx="784" cy="269" r="320" fill="url(#topo-hub-glow)" opacity={0.55 + p * 0.35} />
-      <circle cx="1018" cy="1354" r="280" fill="url(#topo-hub-glow)" opacity={0.25 + p * 0.55} />
-
-      {/* Continuous Morse-theory topological level curves (saddle + source contours) */}
-      <g className="topo-contours" fill="none" stroke="#39bdeb" strokeWidth="0.65" vectorEffect="non-scaling-stroke">
-        <path d="M 0,760 C 260,640 520,560 784,269 C 890,560 980,820 1122,1010" opacity="0.16" />
-        <path d="M 0,860 C 290,740 530,680 735,455 C 835,690 930,975 1122,1150" opacity="0.13" />
-        <path d="M 0,955 C 310,860 520,820 691,737 C 815,910 910,1135 1065,1380" opacity="0.14" />
-        <path d="M 140,1402 C 340,1190 540,1085 691,920 C 830,770 960,655 1122,520" opacity="0.1" />
-        <path d="M 380,1402 C 555,1215 715,1120 845,980 C 950,865 1035,785 1122,700" opacity="0.11" />
-        {/* Concentric geodesic arcs radiating from the V0 prism origin */}
-        <circle cx="784" cy="269" r="145" opacity="0.15" strokeDasharray="3 6" />
-        <circle cx="784" cy="269" r="275" opacity="0.1" strokeDasharray="2 8" />
-        <circle cx="1018" cy="1354" r="165" opacity={0.14 * p} strokeDasharray="3 6" />
-      </g>
-
-      {/* Poincaré dual graph connecting the barycenters of adjacent 2-simplices */}
-      <g
-        className="topo-dual"
-        fill="none"
-        stroke="#73d9fa"
-        strokeWidth="0.8"
-        strokeDasharray="4 6"
-        vectorEffect="non-scaling-stroke"
-        opacity={dualOpacity}
-      >
-        {DUAL_EDGES.map(([a, b]) => (
-          <line
-            key={`${a}-${b}`}
-            x1={DUAL_CENTROIDS[a][0]}
-            y1={DUAL_CENTROIDS[a][1]}
-            x2={DUAL_CENTROIDS[b][0]}
-            y2={DUAL_CENTROIDS[b][1]}
-          />
-        ))}
-        {DUAL_CENTROIDS.map(([cx, cy], idx) => (
-          <circle key={idx} cx={cx} cy={cy} r="2.2" fill="#73d9fa" stroke="none" />
-        ))}
-      </g>
-
-      {/* Animated geodesic light pulses along the primary simplicial spine */}
-      <g fill="none" stroke="url(#topo-spine-grad)" strokeWidth="1.35" strokeLinecap="round" vectorEffect="non-scaling-stroke">
-        <path
-          className="topo-pulse topo-pulse-a"
-          d="M 0,643 L 784,269 L 691,737 L 1018,1354"
-          pathLength="100"
-          opacity={0.28 + p * 0.52}
-        />
-        <path
-          className="topo-pulse topo-pulse-b"
-          d="M 784,269 L 453.31,638 L 102,1030 L 588,1097 L 1018,1354"
-          pathLength="100"
-          opacity={0.15 + p * 0.55}
-        />
-        <path
-          className="topo-pulse topo-pulse-c"
-          d="M 784,269 L 1122,960 L 1018,1354 L 0,1402"
-          pathLength="100"
-          opacity={0.12 + p * 0.45}
-        />
-      </g>
-
-      {/* 0-simplex vertex nodes locked to exact shared simplicial intersections */}
-      <g className="topo-vertices" opacity={nodeOpacity}>
-        {TOPO_VERTICES.map(v => (
-          <g key={v.id} transform={`translate(${v.x}, ${v.y})`}>
-            <circle
-              className={v.primary ? 'topo-node-ring is-primary' : 'topo-node-ring'}
-              r={v.primary ? 9 : 6}
-              fill="none"
-              stroke="#62d2f7"
-              strokeWidth="0.8"
-              vectorEffect="non-scaling-stroke"
-              opacity={v.primary ? 0.55 : 0.35}
+        {/* Animated geodesic light pulses along the primary simplicial seams */}
+        <g fill="none" stroke="url(#topo-spine-grad)" strokeWidth="1.35" strokeLinecap="round" vectorEffect="non-scaling-stroke">
+          {PULSE_DATA.map(pulse => (
+            <path
+              key={pulse.id}
+              className={pulse.className}
+              d={pulse.d}
+              pathLength="100"
+              opacity={reduced ? 0 : pulse.baseOpacity + p * pulse.progressOpacity}
             />
-            <circle r={v.primary ? 2.8 : 2} fill="#9fe8ff" />
-          </g>
-        ))}
-      </g>
+          ))}
+        </g>
+
+        {/* Soft optical vertex bloom (泛光) — invisible at rest, flares only when a light pulse passes through */}
+        <g className="topo-vertex-flares" opacity={flareGroupOpacity}>
+          {PULSE_DATA.flatMap(pulse =>
+            pulse.flares.map(flare => (
+              <circle
+                key={flare.id}
+                className="topo-vertex-flare"
+                cx={flare.x}
+                cy={flare.y}
+                r={flare.primary ? 34 : 26}
+                fill="url(#topo-vertex-bloom-grad)"
+                style={{
+                  animationDuration: `${flare.duration}s`,
+                  animationDelay: `${flare.delay}s`,
+                }}
+              />
+            ))
+          )}
+        </g>
       </g>
     </svg>
   );
@@ -226,15 +363,16 @@ function SpatialOpening() {
 
   return (
     <section className="spatial-opening" style={{ '--unfold': reduced ? 1 : progress }} ref={ref} aria-label="Blux introduction">
+      <SelfSimilarHexTriLattice />
       <svg className="spatial-art" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
         <polygon className="desktop-paper" fill="#f5f6f8" points="0,64 784,269 0,643" />
         <polygon className="mobile-paper" fill="#f5f6f8" points="0,64 1122,269 0,880" />
         <polygon fill="#245dc3" points="784,269 1122,17 1122,577" />
         <g stroke="#294b79" strokeWidth=".65" strokeLinejoin="round">
-          <polygon fill="#0d2647" points="784,269 453.31,638 691,737" />
-          <polygon fill="#153968" points="784,269 691,737 747,491" />
-          <polygon fill="#15325b" points="102,1030 588,1097 573,1150" />
-          <polygon fill="#102849" points="588,1097 1018,1354 573,1150" />
+          <polygon fill="#0d2647" fillOpacity="0.82" points="784,269 453.31,638 691,737" />
+          <polygon fill="#153968" fillOpacity="0.82" points="784,269 691,737 747,491" />
+          <polygon fill="#15325b" fillOpacity="0.82" points="102,1030 588,1097 573,1150" />
+          <polygon fill="#102849" fillOpacity="0.82" points="588,1097 1018,1354 573,1150" />
           <path fill="none" d="M784 269L1122 960L1018 1354L1122 1402M453.31 638L102 1030L0 1013" />
         </g>
       </svg>
@@ -254,6 +392,7 @@ function SpatialOpening() {
                 d={source.d}
                 transform={affine(source.basis, target)}
                 fill={item.color}
+                fillOpacity="0.8"
                 stroke="#294b79"
                 strokeWidth=".7"
                 strokeLinejoin="round"
@@ -268,30 +407,24 @@ function SpatialOpening() {
         <DesktopFacetLight key={item.id} item={item} source={brandFacets[i]} transform={affine(brandFacets[i].basis, item.points)} />
       ))}
       <TopologicalField progress={progress} reduced={reduced} />
-      <div className="topo-hud" aria-hidden="true">
-        <span>M² // SIMPLICIAL MANIFOLD</span>
-        <span>χ = 1</span>
-        <span>φ = {(reduced ? 1 : progress).toFixed(2)}</span>
-      </div>
       <nav className="facet-navigation" aria-label="Explore Blux">
         {navigationFacets.map((item, i) => {
           const raw = reduced ? 1 : clamp((progress - i * 0.025) / 0.52);
           const opacity = reduced ? 1 : clamp((raw - 0.94) * 18);
           return (
-            <div
-              className="facet-navigation-position"
+            <FacetLink
               key={item.id}
-              style={{
+              item={item}
+              index={i}
+              visible={opacity > 0.9}
+              opacity={opacity}
+              clipPath={facetClipPath(item.points)}
+              labelStyle={{
                 left: `calc(${(item.box[0] / 1122) * 100}% + var(--facet-shift-x, 0%))`,
                 top: `calc(${(item.box[1] / 1402) * 100}% + var(--facet-shift-y, 0%))`,
                 width: `${(item.box[2] / 1122) * 100}%`,
-                opacity,
-                visibility: opacity > 0.02 ? 'visible' : 'hidden',
-                pointerEvents: opacity > 0.9 ? 'auto' : 'none',
               }}
-            >
-              <FacetLink item={item} index={i} visible={opacity > 0.9} />
-            </div>
+            />
           );
         })}
       </nav>
@@ -458,9 +591,6 @@ export function HomePage() {
           <div className="home-catalog-links">
             <Action href="/products/">
               All product categories <span><ArrowIcon /></span>
-            </Action>
-            <Action href="/configure/">
-              Configure &amp; Quote <span><ArrowIcon /></span>
             </Action>
           </div>
         </div>

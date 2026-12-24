@@ -23,7 +23,7 @@ export function SiteFooter() {
             {cat.label}
           </a>
         ))}
-        <a href="/configure/">Configure &amp; Quote</a>
+        <a href="/configure/">Customize</a>
       </div>
       <div>
         <h2>About</h2>

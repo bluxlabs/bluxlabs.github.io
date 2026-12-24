@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Breadcrumb } from '@/layout/Breadcrumb.jsx';
 import { Action } from '@/components/Action.jsx';
 import { ArrowIcon } from '@/components/ArrowIcon.jsx';
 import { ProductExperience } from '@/features/products/ProductExperience.jsx';
@@ -37,19 +36,6 @@ export function ProductDetailPage({ route }) {
   const product = route.params.product;
   return (
     <article className="detail-page product-detail product-story">
-      <Breadcrumb category="Products" title={product.name} />
-      {product.parent && (
-        <nav className="witness-parent" aria-label="Witness product family">
-          <a href="/products/witness-system/">Witness System</a>
-          <span>/</span>
-          <a href="/products/witness-engine/" aria-current={product.name === 'Witness Engine' ? 'page' : undefined}>
-            Engine
-          </a>
-          <a href="/products/witness-rig/" aria-current={product.name === 'Witness Rig' ? 'page' : undefined}>
-            Rig
-          </a>
-        </nav>
-      )}
       {product.name === 'Witness System' ? (
         <WitnessSystemExperience />
       ) : (

@@ -12,37 +12,15 @@ function initialCategoryId() {
 }
 
 export function ProductsIndexPage() {
-  const [catId, setCatId] = useState(initialCategoryId);
+  const [catId] = useState(initialCategoryId);
   const [subTab, setSubTab] = useState('all');
 
   const activeCategory = PRODUCT_CATEGORIES.find(c => c.id === catId) || PRODUCT_CATEGORIES[0];
   const visibleItems =
     subTab === 'all' ? activeCategory.items : activeCategory.items.filter(item => item.group === subTab);
 
-  function selectCategory(id) {
-    setCatId(id);
-    setSubTab('all');
-  }
-
   return (
     <section id="products" className="section cat-page">
-      <div className="section-label">Products // Categories</div>
-
-      <div className="cat-nav" role="tablist" aria-label="Product categories">
-        {PRODUCT_CATEGORIES.map(cat => (
-          <button
-            key={cat.id}
-            type="button"
-            role="tab"
-            aria-selected={activeCategory.id === cat.id}
-            onClick={() => selectCategory(cat.id)}
-          >
-            <span className="cat-index">{cat.index}</span>
-            <strong>{cat.label}</strong>
-          </button>
-        ))}
-      </div>
-
       <div className="cat-hero">
         <ChapterFacet />
         <div className="cat-hero-copy">

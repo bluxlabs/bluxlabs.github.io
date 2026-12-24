@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowIcon } from '@/components/ArrowIcon.jsx';
 import { PRODUCT_CATEGORIES } from '@/data/product-categories.js';
 
@@ -12,8 +12,9 @@ function ChevronIcon() {
   );
 }
 
-export function SiteHeader({ menu, setMenu, category }) {
+export function SiteHeader({ menu, setMenu, category, isHome = false }) {
   const headerRef = useRef(null);
+  const [retracted, setRetracted] = useState(false);
 
   useEffect(() => {
     const dismiss = event => {
@@ -32,6 +33,50 @@ export function SiteHeader({ menu, setMenu, category }) {
     };
   }, [setMenu]);
 
+  // On the desktop homepage, keep the fixed header visible at the very top and once scrolled
+  // down to the product showcase below, while smoothly retracting it over the unfolded geometric prism.
+  useEffect(() => {
+    if (!isHome) {
+      setRetracted(false);
+      return undefined;
+    }
+
+    let frame = 0;
+    const evaluate = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (window.innerWidth <= 800 || menu) {
+          setRetracted(false);
+          return;
+        }
+        const hasOpenDropdown = Boolean(headerRef.current?.querySelector('details[open]'));
+        const hasFocusInside = Boolean(headerRef.current?.matches(':focus-within'));
+        if (hasOpenDropdown || hasFocusInside) {
+          setRetracted(false);
+          return;
+        }
+        const spatial = document.querySelector('.spatial-opening');
+        if (!spatial) {
+          setRetracted(false);
+          return;
+        }
+        const rect = spatial.getBoundingClientRect();
+        const atTop = window.scrollY <= 40;
+        const pastSpatial = rect.bottom <= 120;
+        setRetracted(!atTop && !pastSpatial);
+      });
+    };
+
+    evaluate();
+    window.addEventListener('scroll', evaluate, { passive: true });
+    window.addEventListener('resize', evaluate);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', evaluate);
+      window.removeEventListener('resize', evaluate);
+    };
+  }, [isHome, menu]);
+
   const closeSiblings = event => {
     const current = event.currentTarget;
     if (!current.open) return;
@@ -41,7 +86,7 @@ export function SiteHeader({ menu, setMenu, category }) {
   };
 
   return (
-    <header className="site-header" ref={headerRef}>
+    <header className={`site-header${retracted ? ' is-retracted' : ''}`} ref={headerRef}>
       <a href="/" className="brand" aria-label="Blux home">
         <img src="/assets/logo.svg" alt="" />
         Blux
@@ -77,15 +122,11 @@ export function SiteHeader({ menu, setMenu, category }) {
                 <small>{cat.highlights.join(' · ')}</small>
               </a>
             ))}
-            <a className="pointer-row" data-pointer-feedback="row" href="/configure/">
-              Configure &amp; Quote
-              <small>Hardware configurator &amp; PDF quote</small>
-            </a>
           </div>
         </details>
 
         <a href="/configure/" aria-current={category === 'configure' ? 'page' : undefined}>
-          Configure
+          Customize
         </a>
 
         <details

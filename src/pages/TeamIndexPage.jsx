@@ -29,7 +29,8 @@ function TeamCard({ person, index }) {
       <img
         className="portrait"
         loading="lazy"
-        src={person.portrait}
+        decoding="async"
+        src={person.portraitThumb || person.portrait}
         alt={person.name}
         style={{
           viewTransitionName: `portrait-${slug(person.name)}`,

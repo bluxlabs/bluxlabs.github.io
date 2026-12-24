@@ -1,50 +1,44 @@
-/* Topological manifold field & futuristic telemetry overlay on homepage */
-.topo-field {pointer-events: none; z-index: 1;}
-.facet-navigation {z-index: 2;}
-.spatial-slogan, .spatial-aside {z-index: 3;}
+/* Self-similar hex-triangle lattice + geodesic light pulses & pass-through vertex bloom */
+.hex-tri-lattice {pointer-events: none; z-index: 0;}
+.moving-facets {z-index: 1;}
+.facet-light-slot {z-index: 2;}
+.topo-field {pointer-events: none; z-index: 2;}
+.facet-navigation {z-index: 3;}
+.spatial-slogan, .spatial-aside {z-index: 4;}
 
-.topo-pulse {stroke-dasharray: 14 86; stroke-dashoffset: 100;}
+/* Single pulse travels 0..100 cleanly across pathLength="100" (dash=14, travel=128) */
+.topo-pulse {stroke-dasharray: 14 186; stroke-dashoffset: 14;}
 .topo-pulse-a {animation: topo-flow 7.5s linear infinite;}
 .topo-pulse-b {animation: topo-flow 9.5s linear -3.2s infinite;}
 .topo-pulse-c {animation: topo-flow 11s linear -6.4s infinite;}
 
-.topo-node-ring.is-primary {
-  animation: topo-breathe 4.4s ease-in-out infinite;
-}
-
-.topo-hud {
-  position: absolute;
-  left: max(clamp(20px, 5vw, 64px), calc((100% - 1312px) / 2));
-  bottom: 22px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  padding: 6px 12px;
-  border: 1px solid rgba(98, 210, 247, 0.22);
-  background: rgba(8, 19, 33, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 10px;
-  letter-spacing: .12em;
-  color: #88cae8;
-  font-variant-numeric: tabular-nums;
+/* Vertices are invisible at rest — they only emit soft optical bloom when a light pulse crosses them */
+.topo-vertex-flare {
+  opacity: 0;
+  animation-name: topo-vertex-bloom;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
   pointer-events: none;
 }
-.topo-hud span + span {padding-left: 14px; border-left: 1px solid rgba(98, 210, 247, 0.2);}
+
+/* Homepage header retracts smoothly while scrolling through the unfolded geometric canvas */
+.site-header {
+  transition: transform 320ms var(--motion-ease), opacity 240ms ease;
+}
+.site-header.is-retracted {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
 
 @keyframes topo-flow {
-  from {stroke-dashoffset: 100;}
-  to {stroke-dashoffset: -100;}
+  from {stroke-dashoffset: 14;}
+  to {stroke-dashoffset: -114;}
 }
-@keyframes topo-breathe {
-  0%, 100% {opacity: .32; stroke-width: .7px;}
-  50% {opacity: .92; stroke-width: 1.5px;}
-}
-
-@media (max-width: 800px) {
-  .topo-hud {display: none;}
+@keyframes topo-vertex-bloom {
+  0%, 100% {opacity: 0;}
+  5.5% {opacity: 1;}
+  11.5% {opacity: 0;}
 }
 
 /* Homepage Product Category Showcase — Swiss-grid aligned with header & footer */
@@ -235,7 +229,7 @@
   .home-cat-primary, .home-cat-ghost {width: 100%;}
 }
 @media (prefers-reduced-motion: reduce) {
-  .topo-pulse, .topo-node-ring {animation: none !important;}
+  .topo-pulse, .topo-vertex-flare {animation: none !important; opacity: 0 !important;}
   .home-cat-card, .home-cat-card::before, .home-cat-media img {transition: none;}
   .home-cat-card:hover {transform: none;}
   .home-cat-card:hover .home-cat-media img {transform: none;}

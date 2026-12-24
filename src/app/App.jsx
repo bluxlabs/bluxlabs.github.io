@@ -49,7 +49,7 @@ export function App({ route, Page }) {
       <a className="skip" href="#main-content">
         Skip to content
       </a>
-      <SiteHeader menu={menu} setMenu={setMenu} category={route.category} />
+      <SiteHeader menu={menu} setMenu={setMenu} category={route.category} isHome={route.path === '/'} />
       <main id="top" className={route.path === '/' ? 'home-page' : 'subpage'}>
         <div id="main-content" tabIndex="-1">
           {route.breadcrumb && <Breadcrumb category={route.breadcrumb.category} title={route.breadcrumb.title} />}

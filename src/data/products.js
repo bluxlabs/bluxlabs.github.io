@@ -8,7 +8,7 @@ export const products = [
     detail: 'Engine handles computation and algorithms. Rig contains the Frame, Arena and Sense layers. Witness Cube is the reference configuration: a 700 mm frame, a 30 cm glass arena and five hardware-triggered cameras.',
     media: {
       type: 'image',
-      src: '/assets/products/witness/rig-commercial.jpg',
+      src: '/assets/products/witness/rig-commercial-web.webp',
       alt: 'Commercial render of the Witness Rig assembly with its anodized frame, central glass arena and synchronized cameras.',
       caption: 'Witness Rig — commercial assembly render.',
     },
@@ -23,7 +23,7 @@ export const products = [
     detail: 'Digital-twin reconstruction and replay form part of the software layer. Initial internal demonstrations completed.',
     media: {
       type: 'image',
-      src: '/assets/products/witness/engine-workspace.png',
+      src: '/assets/products/witness/engine-workspace-web.webp',
       alt: 'Witness Engine workspace showing 3D trajectory trails, kinematics charts, and anatomical keypoint controls.',
       caption: 'Witness Engine — live 3D trajectory and kinematics interface.',
     },
@@ -38,7 +38,7 @@ export const products = [
     detail: 'Frame defines the mechanics and physical reference; Arena defines the experimental space; Sense handles cameras, sensors, synchronization and acquisition.',
     media: {
       type: 'image',
-      src: '/assets/products/witness/rig-commercial.jpg',
+      src: '/assets/products/witness/rig-commercial-web.webp',
       alt: 'Commercial 3D render of the complete Witness Rig, including anodized frame, central arena and camera mounts.',
       caption: 'Witness Rig — commercial assembly render.',
     },

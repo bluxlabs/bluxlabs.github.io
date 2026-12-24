@@ -84,10 +84,10 @@
 .person-caption .card-title {font-weight: 600; font-size: clamp(22px, 2.05vw, 31px); letter-spacing: -.04em; line-height: 1.12; margin: 10px 0 22px;}
 .person-caption .link {margin-top: auto; display: flex; justify-content: space-between; font-size: 12px; border-color: #456d88; padding-top: 12px;}
 .person-caption .sol-name {font: inherit; color: inherit;}
-.team .person:focus-within .person-caption::before {clip-path: inset(0);}
-.team .person:focus-within .person-caption :is(.card-title, .eyebrow, .person-index, .link) {color: var(--chapter-ink);}
-.team .person:focus-within .person-caption .link {border-color: #1b5772;}
-.team .person:focus-within .person-caption :focus-visible {outline-color: var(--chapter-ink); outline-offset: 3px;}
+.team .person:has(:focus-visible) .person-caption::before {clip-path: inset(0);}
+.team .person:has(:focus-visible) .person-caption :is(.card-title, .eyebrow, .person-index, .link) {color: var(--chapter-ink);}
+.team .person:has(:focus-visible) .person-caption .link {border-color: #1b5772;}
+.team .person:has(:focus-visible) .person-caption :focus-visible {outline-color: var(--chapter-ink); outline-offset: 3px;}
 .profile-layout {grid-template-columns: minmax(240px, .95fr) minmax(0, 1.65fr); max-width: 1180px; gap: 8%;}
 .profile-visual {align-self: start;}
 .profile-image {display: block; width: 100%;}

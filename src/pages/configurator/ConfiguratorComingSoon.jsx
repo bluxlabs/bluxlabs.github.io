@@ -24,7 +24,7 @@ const MILESTONES = [
 export function ConfiguratorComingSoon() {
   return (
     <section id="configure" className="section cfg-soon-page" aria-labelledby="cfg-soon-title">
-      <div className="section-label">Store // Under Construction</div>
+      <div className="section-label">Customize // Under Construction</div>
 
       <div className="cfg-soon-hero">
         <ChapterFacet />
@@ -34,7 +34,7 @@ export function ConfiguratorComingSoon() {
             Under Construction
           </span>
           <h1 id="cfg-soon-title">
-            Hardware Configurator
+            Customize Hardware
             <br />
             <span>&amp; Instant Quote.</span>
           </h1>

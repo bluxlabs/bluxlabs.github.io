@@ -66,7 +66,7 @@
 .portrait-link:focus-visible {outline: 2px solid #8eaeff;}
 .portrait-link:focus-visible .portrait-open,
 .person:has(.pointer-action:focus-visible) .portrait-open {background: #a8dcff; color: #08203a;}
-.person:focus-within .card-title {color: #b7e2ff;}
+.person:has(:focus-visible) .card-title {color: #b7e2ff;}
 .article-author img {transition: box-shadow var(--motion-quick);}
 .article-author:focus-visible {outline: 2px solid #8eaeff; outline-offset: 6px;}
 

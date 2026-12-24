@@ -139,7 +139,7 @@ export function WitnessSystemExperience() {
         </div>
         <figure className="witness-hero-image">
           <img
-            src="/assets/products/witness/rig-commercial.jpg"
+            src="/assets/products/witness/rig-commercial-web.webp"
             alt="Commercial 3D render of Witness Rig: anodized frame, central glass arena and surrounding camera mounts."
             width="1400"
             height="1600"
@@ -171,7 +171,7 @@ export function WitnessSystemExperience() {
         </div>
         <figure>
           <img
-            src="/assets/products/witness/engine-workspace.png"
+            src="/assets/products/witness/engine-workspace-web.webp"
             alt="Witness Engine live workspace displaying 3D trajectories and real-time kinematics charts."
             loading="lazy"
             decoding="async"

@@ -15,6 +15,31 @@
   -webkit-tap-highlight-color: #a7d9ff20;
 }
 
+/* Desktop polygon hit-areas match the exact geometric facet boundary (hover + click). */
+.facet-navigation .facet-link-polygon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.facet-navigation .facet-link-polygon .facet-link-content {
+  position: absolute;
+  min-height: 124px;
+  padding: 8px 6px 14px;
+  box-sizing: border-box;
+}
+.facet-navigation .facet-link-polygon:focus-visible {
+  outline: none;
+}
+.facet-navigation .facet-link-polygon:focus-visible .facet-link-content {
+  outline: 1.5px solid #0a2840;
+  outline-offset: 2px;
+}
+
 .facet-link::before {
   content: '';
   position: absolute;
@@ -54,7 +79,7 @@
   transform: scaleX(.12);
   transform-origin: left;
   opacity: .75;
-  transition: transform var(--motion-panel) var(--motion-ease), opacity var(--motion-quick);
+  transition: transform 950ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
 }
 
 .facet-link-heading {
@@ -102,7 +127,6 @@
 .facet-link-contact p {max-width: none;}
 
 /* HTML labels track the planes in space without shrinking their text with SVG. */
-.facet-navigation .facet-link {min-height: 124px; padding: 8px 6px 14px;}
 .facet-navigation .facet-link-index {font-size: clamp(11px, .73vw, 16px); margin-bottom: clamp(16px, 1.35vw, 28px);}
 .facet-navigation .facet-link-heading {gap: clamp(6px, .7vw, 14px); margin-bottom: clamp(10px, .85vw, 18px);}
 .facet-navigation .facet-link h2 {font-size: clamp(22px, 2.4vw, 48px); letter-spacing: -.045em;}
@@ -111,21 +135,21 @@
 .facet-navigation .facet-link-statements h2, .facet-navigation .facet-link-events h2 {font-size: clamp(17px, 2vw, 40px);}
 .facet-navigation .facet-link-statements .facet-link-index, .facet-navigation .facet-link-events .facet-link-index {padding-right: clamp(24px, 2vw, 38px);}
 .facet-navigation .facet-link-statements .facet-link-arrow, .facet-navigation .facet-link-events .facet-link-arrow {position: absolute; right: 6px; top: 4px;}
-.facet-navigation .facet-link-contact {max-width: 340px;}
+.facet-navigation .facet-link-contact .facet-link-content {max-width: 340px;}
 .facet-navigation .facet-link-contact p {max-width: none;}
 
 @media (min-width: 801px) and (max-width: 1000px) {
-  .facet-navigation .facet-link {min-height: 0; padding: 6px 4px;}
+  .facet-navigation .facet-link-polygon .facet-link-content {min-height: 0; padding: 6px 4px;}
   .facet-navigation .facet-link-index {margin-bottom: 12px;}
   .facet-navigation .facet-link-heading {gap: 4px; margin-bottom: 8px;}
   .facet-navigation .facet-link-arrow {font-size: 15px;}
   .facet-navigation .facet-link-products h2 {font-size: 20px;}
-  .facet-navigation .facet-link-statements, .facet-navigation .facet-link-events {min-height: 0; padding-block: 6px;}
+  .facet-navigation .facet-link-statements .facet-link-content, .facet-navigation .facet-link-events .facet-link-content {min-height: 0; padding-block: 6px;}
   .facet-navigation .facet-link-statements .facet-link-index, .facet-navigation .facet-link-events .facet-link-index {margin-bottom: 10px;}
   .facet-navigation .facet-link-statements .facet-link-heading, .facet-navigation .facet-link-events .facet-link-heading {margin-bottom: 8px;}
   .facet-navigation .facet-link-statements h2, .facet-navigation .facet-link-events h2 {font-size: 16px;}
-  .facet-navigation-position:has(.facet-link-about) {--facet-shift-x: -.89127%; --facet-shift-y: -1.78317%;}
-  .facet-navigation-position:has(.facet-link-statements), .facet-navigation-position:has(.facet-link-events) {--facet-shift-y: -.28531%;}
+  .facet-link-about .facet-link-content {--facet-shift-x: -.89127%; --facet-shift-y: -1.78317%;}
+  .facet-link-statements .facet-link-content, .facet-link-events .facet-link-content {--facet-shift-y: -.28531%;}
 }
 
 .facet-link:focus-visible {

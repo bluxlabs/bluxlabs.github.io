@@ -1,5 +1,5 @@
 /* Basler-inspired Category Overview + Sub-Product Tabs in Blux v1.2 P3R palette */
-.subpage .cat-page {width: min(100%, 1440px); margin: 0 auto; padding: 32px clamp(20px, 5vw, 64px) 100px;}
+.subpage .cat-page {width: min(100%, 1440px); margin: 0 auto; padding: 0 clamp(20px, 5vw, 64px) 100px;}
 .cat-nav {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid #355675; background: #091829; margin-bottom: 36px;
@@ -17,9 +17,9 @@
 
 .cat-hero {
   position: relative; isolation: isolate; overflow: hidden;
-  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; align-items: center;
-  padding: 44px 48px; border: 1px solid #355675; background: linear-gradient(125deg, #102740, #0a1a2d);
-  margin-bottom: 48px;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; align-items: center;
+  padding: 32px 44px; border: 1px solid #355675; background: linear-gradient(125deg, #102740, #0a1a2d);
+  margin-bottom: 36px;
 }
 .cat-hero .chapter-facet {right: -120px; top: -150px; opacity: .2;}
 .cat-hero-copy {min-width: 0;}
@@ -80,9 +80,46 @@
 .cat-btn-ghost {border: 1px solid #3a5a79; color: #b9d4ee;}
 .cat-btn-ghost:hover {border-color: #9ddcff; color: #eef8ff;}
 
+.cat-configurator-banner {
+  margin-top: 48px;
+  padding: 28px 32px;
+  border: 1px solid #233c59;
+  background: linear-gradient(145deg, rgba(16, 36, 61, 0.85), rgba(8, 19, 33, 0.92));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+.cat-configurator-banner .eyebrow {color: #62d2f7; margin: 0 0 8px;}
+.cat-configurator-banner h2 {
+  margin: 0 0 8px;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 500;
+  letter-spacing: -.025em;
+  color: #f3f7fb;
+}
+.cat-configurator-banner p:last-child {
+  margin: 0;
+  max-width: 60ch;
+  color: #b7cadf;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.cat-configurator-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.cat-configurator-actions .cat-btn-ghost {
+  text-decoration: none;
+}
+
 @media (max-width: 1020px) {
   .cat-hero {grid-template-columns: 1fr; padding: 30px 26px; gap: 28px;}
   .cat-card-grid {grid-template-columns: repeat(2, minmax(0, 1fr));}
+  .cat-configurator-banner {flex-direction: column; align-items: flex-start;}
 }
 @media (max-width: 720px) {
   .cat-nav {grid-template-columns: 1fr;}
