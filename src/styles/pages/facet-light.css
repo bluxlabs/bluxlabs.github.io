@@ -19,38 +19,15 @@
 }
 .facet-link:focus-visible {outline-color: #0a2840;}
 
-/* The DOM label controls its existing SVG plane, leaving the hit area stationary. */
-.spatial-opening:has(.facet-link-products:is(:focus-visible, :active)) [data-facet-light="products"] .facet-light,
-.spatial-opening:has(.facet-link-team:is(:focus-visible, :active)) [data-facet-light="team"] .facet-light,
-.spatial-opening:has(.facet-link-statements:is(:focus-visible, :active)) [data-facet-light="statements"] .facet-light,
-.spatial-opening:has(.facet-link-events:is(:focus-visible, :active)) [data-facet-light="events"] .facet-light,
-.spatial-opening:has(.facet-link-about:is(:focus-visible, :active)) [data-facet-light="about"] .facet-light,
-.spatial-opening:has(.facet-link-contact:is(:focus-visible, :active)) [data-facet-light="contact"] .facet-light,
+/* Direct class toggle on the single bounded DesktopFacetLight avoids expensive :has() subtree scans */
+.facet-light-slot.is-lit .facet-light,
 [data-mobile-facet]:has(.facet-link:is(:focus-visible, :active)) .facet-light {opacity: 1;}
-
-.spatial-opening:has(.facet-link-products:is(:focus-visible, :active)) [data-facet-light="products"] .facet-light-edge,
-.spatial-opening:has(.facet-link-team:is(:focus-visible, :active)) [data-facet-light="team"] .facet-light-edge,
-.spatial-opening:has(.facet-link-statements:is(:focus-visible, :active)) [data-facet-light="statements"] .facet-light-edge,
-.spatial-opening:has(.facet-link-events:is(:focus-visible, :active)) [data-facet-light="events"] .facet-light-edge,
-.spatial-opening:has(.facet-link-about:is(:focus-visible, :active)) [data-facet-light="about"] .facet-light-edge,
-.spatial-opening:has(.facet-link-contact:is(:focus-visible, :active)) [data-facet-light="contact"] .facet-light-edge,
+.facet-light-slot.is-lit .facet-light-edge,
 [data-mobile-facet]:has(.facet-link:is(:focus-visible, :active)) .facet-light-edge {stroke-dashoffset: 0;}
 
 @media (hover: hover) and (pointer: fine) {
   .facet-link:hover {--facet-ink: #061b30; --facet-muted: #0a2840; --facet-detail: #0a2840;}
-  .spatial-opening:has(.facet-link-products:hover) [data-facet-light="products"] .facet-light,
-  .spatial-opening:has(.facet-link-team:hover) [data-facet-light="team"] .facet-light,
-  .spatial-opening:has(.facet-link-statements:hover) [data-facet-light="statements"] .facet-light,
-  .spatial-opening:has(.facet-link-events:hover) [data-facet-light="events"] .facet-light,
-  .spatial-opening:has(.facet-link-about:hover) [data-facet-light="about"] .facet-light,
-  .spatial-opening:has(.facet-link-contact:hover) [data-facet-light="contact"] .facet-light,
   [data-mobile-facet]:has(.facet-link:hover) .facet-light {opacity: 1;}
-  .spatial-opening:has(.facet-link-products:hover) [data-facet-light="products"] .facet-light-edge,
-  .spatial-opening:has(.facet-link-team:hover) [data-facet-light="team"] .facet-light-edge,
-  .spatial-opening:has(.facet-link-statements:hover) [data-facet-light="statements"] .facet-light-edge,
-  .spatial-opening:has(.facet-link-events:hover) [data-facet-light="events"] .facet-light-edge,
-  .spatial-opening:has(.facet-link-about:hover) [data-facet-light="about"] .facet-light-edge,
-  .spatial-opening:has(.facet-link-contact:hover) [data-facet-light="contact"] .facet-light-edge,
   [data-mobile-facet]:has(.facet-link:hover) .facet-light-edge {stroke-dashoffset: 0;}
 }
 

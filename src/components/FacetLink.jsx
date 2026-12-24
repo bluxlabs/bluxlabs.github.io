@@ -3,7 +3,17 @@ import { ArrowIcon } from '@/components/ArrowIcon.jsx';
 
 // One navigation link shared by the desktop polygon facets and mobile cards.
 export const FacetLink = forwardRef(function FacetLink(
-  { item, index, visible, mobile = false, clipPath, labelStyle, opacity = 1, contentRef },
+  {
+    item,
+    index,
+    visible,
+    mobile = false,
+    clipPath,
+    labelStyle,
+    opacity = 1,
+    contentRef,
+    onLightChange,
+  },
   ref
 ) {
   const title = item.id === 'team' ? 'Team' : item.id === 'contact' ? 'Contact' : item.title;
@@ -33,6 +43,10 @@ export const FacetLink = forwardRef(function FacetLink(
         href={`/${item.id}/`}
         data-facet-entry={item.id}
         tabIndex={visible ? 0 : -1}
+        onPointerEnter={onLightChange ? () => onLightChange(item.id, true) : undefined}
+        onPointerLeave={onLightChange ? () => onLightChange(item.id, false) : undefined}
+        onFocus={onLightChange ? () => onLightChange(item.id, true) : undefined}
+        onBlur={onLightChange ? () => onLightChange(item.id, false) : undefined}
         style={{
           clipPath,
           WebkitClipPath: clipPath,

@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Action } from '@/components/Action.jsx';
 import { ArrowIcon } from '@/components/ArrowIcon.jsx';
 import { FacetLink } from '@/components/FacetLink.jsx';
@@ -141,7 +141,8 @@ function buildSelfSimilarHexTriLattice() {
 
 const HEX_TRI_LATTICE = buildSelfSimilarHexTriLattice();
 
-// Geodesic light pulses along the exact shared simplicial seams + synchronized pass-through vertex bloom
+// 100% GPU-composited light streaks (CSS transform: translate3d) + radial vertex blooms (CSS opacity)
+// Zero SVG stroke-dashoffset software rasterization!
 const INTERIOR_VERTEX_KEYS = new Set([
   '784,269',
   '453.31,638',
@@ -151,70 +152,108 @@ const INTERIOR_VERTEX_KEYS = new Set([
   '1018,1354',
 ]);
 
+const BEAM_LEN = 220; // physical streak length in 1122x1402 viewBox units
+
 const PULSE_SPECS = [
   {
     id: 'a',
-    className: 'topo-pulse topo-pulse-a',
     duration: 7.5,
     delay: 0,
-    opacity: 0.72,
+    opacity: 0.85,
     points: [[0, 643], [784, 269], [691, 737], [1018, 1354]],
   },
   {
     id: 'b',
-    className: 'topo-pulse topo-pulse-b',
     duration: 9.5,
     delay: -3.2,
-    opacity: 0.64,
+    opacity: 0.78,
     points: [[784, 269], [453.31, 638], [102, 1030], [588, 1097], [1018, 1354]],
   },
   {
     id: 'c',
-    className: 'topo-pulse topo-pulse-c',
     duration: 11.0,
     delay: -6.4,
-    opacity: 0.54,
+    opacity: 0.68,
     points: [[784, 269], [1122, 960], [1018, 1354], [0, 1402]],
   },
 ];
 
-// Exact synchronization: pulse dash (len=14) travels offset 14 -> -114 (span=128).
-// Dash center crosses path coordinate s (0..100) at normalized time u = (s + 7) / 128.
-// Bloom keyframes peak at u_peak = 0.055 and return to 0 at 0.115.
-const PULSE_DATA = PULSE_SPECS.map(spec => {
-  const cum = [0];
-  for (let i = 1; i < spec.points.length; i++) {
-    const [x0, y0] = spec.points[i - 1];
-    const [x1, y1] = spec.points[i];
-    cum.push(cum[i - 1] + Math.hypot(x1 - x0, y1 - y0));
-  }
-  const total = cum[cum.length - 1] || 1;
-  const d = spec.points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x},${y}`).join(' ');
+// Build exact GPU-composited segment tracks and synchronized vertex blooms
+const GPU_PULSES = (() => {
+  const tracks = [];
   const flares = [];
-  spec.points.forEach(([x, y], idx) => {
-    const key = `${x},${y}`;
-    if (!INTERIOR_VERTEX_KEYS.has(key)) return;
-    const s = (cum[idx] / total) * 100;
-    const uHit = (s + 7) / 128;
-    let flareDelay = spec.delay + (uHit - 0.055) * spec.duration;
-    while (flareDelay > 0) flareDelay -= spec.duration;
-    while (flareDelay <= -spec.duration) flareDelay += spec.duration;
-    flares.push({
-      id: `${spec.id}-${idx}`,
-      x,
-      y,
-      primary: key === '784,269' || key === '691,737' || key === '1018,1354',
-      duration: spec.duration,
-      delay: Number(flareDelay.toFixed(3)),
-    });
-  });
-  return { ...spec, d, flares };
-});
 
-// Static, memoized background lattice — rasterized once and cached on GPU
-const SelfSimilarHexTriLattice = memo(function SelfSimilarHexTriLattice() {
+  for (const spec of PULSE_SPECS) {
+    const cum = [0];
+    for (let i = 1; i < spec.points.length; i++) {
+      const [x0, y0] = spec.points[i - 1];
+      const [x1, y1] = spec.points[i];
+      cum.push(cum[i - 1] + Math.hypot(x1 - x0, y1 - y0));
+    }
+    const totalLen = cum[cum.length - 1] || 1;
+    const span = totalLen + BEAM_LEN * 1.65;
+
+    for (let i = 0; i < spec.points.length - 1; i++) {
+      const [x0, y0] = spec.points[i];
+      const [x1, y1] = spec.points[i + 1];
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const segLen = Math.hypot(dx, dy);
+      const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+      const d0 = cum[i];
+      const fromOffsetPct = -((d0 + BEAM_LEN) / segLen) * 100;
+      const runnerWidthPct = (span / segLen) * 100;
+      const streakWidthPct = (BEAM_LEN / span) * 100;
+
+      tracks.push({
+        id: `${spec.id}-seg-${i}`,
+        trackStyle: {
+          left: `${((x0 / 1122) * 100).toFixed(4)}%`,
+          top: `${((y0 / 1402) * 100).toFixed(4)}%`,
+          width: `${((segLen / 1122) * 100).toFixed(4)}%`,
+          transform: `rotate(${angleDeg.toFixed(4)}deg)`,
+          opacity: spec.opacity,
+        },
+        runnerStyle: {
+          left: `${fromOffsetPct.toFixed(3)}%`,
+          width: `${runnerWidthPct.toFixed(3)}%`,
+          animationDuration: `${spec.duration}s`,
+          animationDelay: `${spec.delay}s`,
+        },
+        streakStyle: {
+          width: `${streakWidthPct.toFixed(3)}%`,
+        },
+      });
+    }
+
+    spec.points.forEach(([x, y], idx) => {
+      const key = `${x},${y}`;
+      if (!INTERIOR_VERTEX_KEYS.has(key)) return;
+      const uHit = (cum[idx] + BEAM_LEN * 0.5) / span;
+      // Keyframe peak sits at 4.8% of cycle
+      let flareDelay = spec.delay + (uHit - 0.048) * spec.duration;
+      while (flareDelay > 0) flareDelay -= spec.duration;
+      while (flareDelay <= -spec.duration) flareDelay += spec.duration;
+      flares.push({
+        id: `${spec.id}-v-${idx}`,
+        primary: key === '784,269' || key === '691,737' || key === '1018,1354',
+        style: {
+          left: `${((x / 1122) * 100).toFixed(4)}%`,
+          top: `${((y / 1402) * 100).toFixed(4)}%`,
+          animationDuration: `${spec.duration}s`,
+          animationDelay: `${flareDelay.toFixed(3)}s`,
+        },
+      });
+    });
+  }
+
+  return { tracks, flares };
+})();
+
+// Single merged static SVG (self-similar hex-tri lattice + static manifold triangles) — rasterized once & cached!
+const StaticBackdrop = memo(function StaticBackdrop() {
   return (
-    <svg className="spatial-art hex-tri-lattice" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
+    <svg className="spatial-art static-backdrop" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <radialGradient id="hex-lattice-glow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#4ecbf7" stopOpacity="0.18" />
@@ -228,14 +267,6 @@ const SelfSimilarHexTriLattice = memo(function SelfSimilarHexTriLattice() {
       <path d={HEX_TRI_LATTICE.macroPath} fill="none" stroke="#4db8e6" strokeWidth="0.65" strokeOpacity="0.12" />
       <path d={HEX_TRI_LATTICE.subPath} fill="none" stroke="#6ad6fa" strokeWidth="0.55" strokeOpacity="0.14" />
       <path d={HEX_TRI_LATTICE.microPath} fill="none" stroke="#92e4ff" strokeWidth="0.55" strokeOpacity="0.18" />
-    </svg>
-  );
-});
-
-// Static filler triangles (underneath moving facets)
-const StaticManifoldBackground = memo(function StaticManifoldBackground() {
-  return (
-    <svg className="spatial-art static-manifold" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
       <g stroke="#294b79" strokeWidth=".65" strokeLinejoin="round">
         <polygon fill="#0d2647" fillOpacity="0.82" points="784,269 453.31,638 691,737" />
         <polygon fill="#15325b" fillOpacity="0.82" points="102,1030 588,1097 573,1150" />
@@ -246,64 +277,25 @@ const StaticManifoldBackground = memo(function StaticManifoldBackground() {
   );
 });
 
-// Mask-free animated pulse & vertex bloom layer (clipped naturally by the opaque hero prisms above it)
-const TopologicalField = memo(function TopologicalField({ paused }) {
+// Pure GPU-composited light streaks + vertex optical blooms (ZERO var() in keyframes -> 100% CC thread!)
+const GpuLightField = memo(function GpuLightField({ paused }) {
   return (
-    <svg
-      className={`spatial-art topo-field${paused ? ' is-paused' : ''}`}
-      viewBox="0 0 1122 1402"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="topo-spine-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#39bdeb" stopOpacity="0" />
-          <stop offset="45%" stopColor="#8ce6ff" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#39bdeb" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id="topo-vertex-bloom-grad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#e8fbff" stopOpacity="0.95" />
-          <stop offset="24%" stopColor="#74dfff" stopOpacity="0.62" />
-          <stop offset="58%" stopColor="#2caee8" stopOpacity="0.2" />
-          <stop offset="100%" stopColor="#2caee8" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      <g fill="none" stroke="url(#topo-spine-grad)" strokeWidth="1.4" strokeLinecap="round">
-        {PULSE_DATA.map(pulse => (
-          <path key={pulse.id} className={pulse.className} d={pulse.d} pathLength="100" opacity={pulse.opacity} />
-        ))}
-      </g>
-
-      <g className="topo-vertex-flares">
-        {PULSE_DATA.flatMap(pulse =>
-          pulse.flares.map(flare => (
-            <circle
-              key={flare.id}
-              className="topo-vertex-flare"
-              cx={flare.x}
-              cy={flare.y}
-              r={flare.primary ? 34 : 26}
-              fill="url(#topo-vertex-bloom-grad)"
-              style={{
-                animationDuration: `${flare.duration}s`,
-                animationDelay: `${flare.delay}s`,
-              }}
-            />
-          ))
-        )}
-      </g>
-    </svg>
-  );
-});
-
-const DesktopFacetLightLayer = memo(function DesktopFacetLightLayer() {
-  return (
-    <>
-      {FACET_PRECOMPUTED.map(({ item, source, finalTransform }) => (
-        <DesktopFacetLight key={item.id} item={item} source={source} transform={finalTransform} />
+    <div className={`spatial-art topo-field${paused ? ' is-paused' : ''}`} aria-hidden="true">
+      {GPU_PULSES.tracks.map(track => (
+        <div key={track.id} className="topo-track" style={track.trackStyle}>
+          <span className="topo-runner" style={track.runnerStyle}>
+            <span className="topo-streak" style={track.streakStyle} />
+          </span>
+        </div>
       ))}
-    </>
+      {GPU_PULSES.flares.map(flare => (
+        <span
+          key={flare.id}
+          className={`topo-vertex-bloom${flare.primary ? ' is-primary' : ''}`}
+          style={flare.style}
+        />
+      ))}
+    </div>
   );
 });
 
@@ -312,11 +304,17 @@ function SpatialOpening() {
   const pathRefs = useRef([]);
   const linkRefs = useRef([]);
   const contentRefs = useRef([]);
+  const lightSlotRefs = useRef({});
   const logoRef = useRef(null);
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [offscreen, setOffscreen] = useState(false);
 
-  // Pause CSS animations automatically once the opening canvas is scrolled offscreen
+  const handleLightChange = useCallback((id, lit) => {
+    const slot = lightSlotRefs.current[id];
+    if (slot) slot.classList.toggle('is-lit', lit);
+  }, []);
+
+  // Pause CSS compositor animations automatically once the opening canvas is scrolled offscreen
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
@@ -335,27 +333,44 @@ function SpatialOpening() {
     let frame = 0;
     let lastProgress = -1;
     let lastHintUnfold = -1;
+    let lastLogoOp = -1;
+    let cachedWidth = sectionRef.current?.clientWidth || 1122;
+    let cachedTopOffset = sectionRef.current ? sectionRef.current.getBoundingClientRect().top + window.scrollY : 0;
+    const facetRawCache = new Array(FACET_PRECOMPUTED.length).fill(-1);
+    const facetVisCache = new Array(FACET_PRECOMPUTED.length).fill(null);
     const media = matchMedia('(prefers-reduced-motion: reduce)');
+
+    const measureGeometry = () => {
+      if (!sectionRef.current) return;
+      cachedWidth = sectionRef.current.clientWidth || 1122;
+      cachedTopOffset = sectionRef.current.getBoundingClientRect().top + window.scrollY;
+    };
 
     const applyProgress = p => {
       if (Math.abs(p - lastProgress) < 0.0004) return;
       lastProgress = p;
 
-      // --unfold is only used by .spatial-opening::after scroll hint over p in [0, 0.2];
-      // avoid mutating an inherited custom property on the whole subtree past 0.2.
       const hintUnfold = p >= 0.2 ? 0.2 : p;
       if (sectionRef.current && Math.abs(hintUnfold - lastHintUnfold) > 0.001) {
         lastHintUnfold = hintUnfold;
         sectionRef.current.style.setProperty('--unfold', hintUnfold.toFixed(3));
       }
       if (logoRef.current) {
-        logoRef.current.setAttribute('opacity', reduced ? '0' : String(clamp(1 - p * 7)));
+        const logoOp = reduced ? 0 : clamp(1 - p * 7);
+        if (Math.abs(logoOp - lastLogoOp) > 0.001) {
+          lastLogoOp = logoOp;
+          logoRef.current.setAttribute('opacity', String(logoOp));
+        }
       }
 
       const pathOpacity = reduced ? 1 : clamp(p * 9);
       for (let i = 0; i < FACET_PRECOMPUTED.length; i++) {
         const entry = FACET_PRECOMPUTED[i];
         const raw = reduced ? 1 : clamp((p - i * 0.025) / 0.52);
+
+        if (raw === facetRawCache[i]) continue;
+        facetRawCache[i] = raw;
+
         const pathEl = pathRefs.current[i];
         if (pathEl) {
           if (raw >= 1) {
@@ -376,10 +391,13 @@ function SpatialOpening() {
         const isVisible = labelOpacity > 0.9;
         const linkEl = linkRefs.current[i];
         const contentEl = contentRefs.current[i];
-        if (linkEl) {
-          linkEl.style.visibility = labelOpacity > 0.02 ? 'visible' : 'hidden';
+        if (linkEl && facetVisCache[i] !== isVisible) {
+          facetVisCache[i] = isVisible;
           linkEl.style.pointerEvents = isVisible ? 'auto' : 'none';
           linkEl.tabIndex = isVisible ? 0 : -1;
+        }
+        if (linkEl) {
+          linkEl.style.visibility = labelOpacity > 0.02 ? 'visible' : 'hidden';
         }
         if (contentEl) {
           contentEl.style.opacity = String(labelOpacity);
@@ -390,23 +408,26 @@ function SpatialOpening() {
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (!sectionRef.current) return;
-        const width = sectionRef.current.clientWidth || 1122;
-        const next = reduced ? 1 : clamp(-sectionRef.current.getBoundingClientRect().top / (width * 0.62));
+        const next = reduced ? 1 : clamp((window.scrollY - cachedTopOffset) / (cachedWidth * 0.62));
         applyProgress(next);
       });
     };
 
+    const onResize = () => {
+      measureGeometry();
+      update();
+    };
     const onReduceChange = () => setReduced(media.matches);
+    measureGeometry();
     update();
     media.addEventListener('change', onReduceChange);
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', onResize);
     return () => {
       cancelAnimationFrame(frame);
       media.removeEventListener('change', onReduceChange);
       window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      window.removeEventListener('resize', onResize);
     };
   }, [reduced]);
 
@@ -417,8 +438,7 @@ function SpatialOpening() {
       ref={sectionRef}
       aria-label="Blux introduction"
     >
-      <SelfSimilarHexTriLattice />
-      <StaticManifoldBackground />
+      <StaticBackdrop />
       <svg className="spatial-art moving-facets" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
         {FACET_PRECOMPUTED.map(({ item, source, originTransform, finalTransform, finalPointsJson }, i) => (
           <g key={item.id} data-facet={item.id} data-facet-points={finalPointsJson}>
@@ -438,8 +458,18 @@ function SpatialOpening() {
           </g>
         ))}
       </svg>
-      <DesktopFacetLightLayer />
-      <TopologicalField paused={offscreen || reduced} />
+      {FACET_PRECOMPUTED.map(({ item, source, finalTransform }) => (
+        <DesktopFacetLight
+          key={item.id}
+          ref={el => {
+            lightSlotRefs.current[item.id] = el;
+          }}
+          item={item}
+          source={source}
+          transform={finalTransform}
+        />
+      ))}
+      <GpuLightField paused={offscreen || reduced} />
       {/* Opaque white paper & cobalt brand prism layered above pulses so zero SVG <mask> is needed */}
       <svg className="spatial-art hero-prisms" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
         <polygon className="desktop-paper" fill="#f5f6f8" points="0,64 784,269 0,643" />
@@ -470,6 +500,7 @@ function SpatialOpening() {
             opacity={reduced ? 1 : 0}
             clipPath={clipPath}
             labelStyle={labelStyle}
+            onLightChange={handleLightChange}
           />
         ))}
       </nav>

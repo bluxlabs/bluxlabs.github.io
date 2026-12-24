@@ -49,11 +49,20 @@ export function SiteHeader({ menu, setMenu, category, isHome = false }) {
     }
 
     let frame = 0;
-    let spatial = document.querySelector('.spatial-opening');
+    let spatialBottomAbs = 0;
+    const measureSpatial = () => {
+      const spatial = document.querySelector('.spatial-opening');
+      if (!spatial) {
+        spatialBottomAbs = 0;
+        return;
+      }
+      spatialBottomAbs = spatial.getBoundingClientRect().bottom + window.scrollY;
+    };
+
     const evaluate = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (window.innerWidth <= 800 || menu) {
+        if (window.innerWidth <= 800 || menu || !spatialBottomAbs) {
           updateRetracted(false);
           return;
         }
@@ -63,27 +72,26 @@ export function SiteHeader({ menu, setMenu, category, isHome = false }) {
           updateRetracted(false);
           return;
         }
-        if (!spatial || !spatial.isConnected) {
-          spatial = document.querySelector('.spatial-opening');
-        }
-        if (!spatial) {
-          updateRetracted(false);
-          return;
-        }
-        const rect = spatial.getBoundingClientRect();
-        const atTop = window.scrollY <= 40;
-        const pastSpatial = rect.bottom <= 120;
+        const y = window.scrollY;
+        const atTop = y <= 40;
+        const pastSpatial = spatialBottomAbs - y <= 120;
         updateRetracted(!atTop && !pastSpatial);
       });
     };
 
+    const onResize = () => {
+      measureSpatial();
+      evaluate();
+    };
+
+    measureSpatial();
     evaluate();
     window.addEventListener('scroll', evaluate, { passive: true });
-    window.addEventListener('resize', evaluate);
+    window.addEventListener('resize', onResize);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', evaluate);
-      window.removeEventListener('resize', evaluate);
+      window.removeEventListener('resize', onResize);
     };
   }, [isHome, menu]);
 
