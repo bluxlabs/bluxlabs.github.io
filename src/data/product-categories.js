@@ -9,6 +9,7 @@ export const PRODUCT_CATEGORIES = [
   {
     id: 'witness-engine',
     index: '01',
+    discipline: 'Software',
     label: 'Witness Engine',
     headline: 'Reconstruct every experiment in 3D.',
     shortSummary: 'Real-time 3D trajectory reconstruction, anatomical keypoints, kinematics analytics, and interactive replay.',
@@ -66,6 +67,7 @@ export const PRODUCT_CATEGORIES = [
   {
     id: 'behavioral-instruments',
     index: '02',
+    discipline: 'Behavioral Hardware',
     label: 'Behavioral Experiment Instruments',
     headline: 'Modular rigs built for reproducible behavior.',
     shortSummary: 'Synchronized multi-camera aluminum rigs, optical glass arenas, and custom task modules.',
@@ -123,6 +125,7 @@ export const PRODUCT_CATEGORIES = [
   {
     id: 'neuroimaging-instruments',
     index: '03',
+    discipline: 'Neuroimaging',
     label: 'Neuroimaging Instruments',
     headline: 'Observe neural activity in free motion.',
     shortSummary: 'Head-mounted 1P fluorescence imaging, MiniDAQ acquisition cards, and optical accessories.',

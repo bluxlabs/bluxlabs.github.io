@@ -24,9 +24,7 @@ export function ProductsIndexPage() {
       <div className="cat-hero">
         <ChapterFacet />
         <div className="cat-hero-copy">
-          <p className="eyebrow">
-            {activeCategory.index} / {activeCategory.label}
-          </p>
+          <p className="eyebrow">{activeCategory.label}</p>
           <h1>{activeCategory.headline}</h1>
           <p className="cat-hero-summary">{activeCategory.summary}</p>
           <div className="cat-hero-actions">

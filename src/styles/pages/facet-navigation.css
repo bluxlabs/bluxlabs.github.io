@@ -64,6 +64,16 @@
   letter-spacing: 1px;
 }
 
+.facet-link-sign {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  background: var(--facet-detail, #a9c4e3);
+  transform: rotate(45deg);
+  opacity: .85;
+  transition: background-color var(--motion-quick), opacity var(--motion-quick);
+}
+
 .facet-link-rule {
   position: relative;
   flex: 1;

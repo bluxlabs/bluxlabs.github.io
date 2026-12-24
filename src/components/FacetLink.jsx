@@ -17,7 +17,7 @@ export function FacetLink({
   const inner = (
     <>
       <span className="facet-link-index" aria-hidden="true">
-        <span>{String(index + 1).padStart(2, '0')}</span>
+        <span className="facet-link-sign" />
         <span className="facet-link-rule" />
       </span>
       <div className="facet-link-heading">

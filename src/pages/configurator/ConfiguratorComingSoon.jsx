@@ -5,17 +5,17 @@ import '@/styles/pages/configurator-soon.css';
 
 const MILESTONES = [
   {
-    index: '01',
+    tag: 'Catalog',
     title: 'Verified SKU & Accessory Matrix',
     detail: 'Finalizing part numbers, GRIN lens options, baseplates, and Witness co-recording bundles.',
   },
   {
-    index: '02',
+    tag: 'Quotation',
     title: 'Automated Institutional PDF Quotes',
     detail: 'One-click formal quotes with Blux letterhead, SKU breakdown, and 30-day validity for grant procurement.',
   },
   {
-    index: '03',
+    tag: 'Procurement',
     title: 'University PO & Zero-Fee Wire',
     detail: 'Direct institutional purchase order submission alongside card checkout for standard kits.',
   },
@@ -75,8 +75,8 @@ export function ConfiguratorComingSoon() {
 
       <div className="cfg-soon-roadmap" aria-label="Upcoming capabilities">
         {MILESTONES.map(item => (
-          <article className="cfg-soon-card" key={item.index}>
-            <span className="cfg-soon-index">{item.index}</span>
+          <article className="cfg-soon-card" key={item.tag}>
+            <span className="cfg-soon-index">◆ {item.tag}</span>
             <h2>{item.title}</h2>
             <p>{item.detail}</p>
           </article>

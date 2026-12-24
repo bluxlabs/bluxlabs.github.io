@@ -70,7 +70,7 @@ export function AboutPage() {
           {products.map(product => (
             <a className="about-tool-link" key={product.name} href={productUrl(product)}>
               <span className="about-tool-index">
-                {product.category.split(' / ')[0]}
+                <span aria-hidden="true">◆</span>
                 <ArrowIcon />
               </span>
               <h3>{product.category.split(' / ')[1]}</h3>

@@ -1,0 +1,228 @@
+/* Unified Blux Labs fixed top header for standalone /events/ pages — matches SiteHeader.jsx 1:1 */
+.event-page {
+  padding-top: 84px;
+}
+
+.blux-site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 6.8%, 180px);
+  background: rgba(8, 19, 33, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(130, 194, 240, 0.14);
+  color: #f3f5fa;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.blux-site-header a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.blux-site-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(28px, 3.3vw, 46px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.blux-site-header .brand img {
+  display: block;
+  width: clamp(35px, 4vw, 56px);
+  height: auto;
+}
+
+.blux-site-header .menu-toggle {
+  display: none;
+  background: none;
+  border: 1px solid #607a9d;
+  color: #f3f5fa;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.blux-site-header nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: 13px;
+}
+
+.blux-site-header nav > a,
+.blux-site-header .nav-group summary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0;
+  line-height: 1;
+  color: #e9f2fc;
+  cursor: pointer;
+  list-style: none;
+}
+
+.blux-site-header .nav-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.blux-site-header nav > a::after,
+.blux-site-header .nav-group summary::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1.5px;
+  background: #62d2f7;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.blux-site-header nav > a:hover::after,
+.blux-site-header nav > a[aria-current="page"]::after,
+.blux-site-header .nav-group summary:hover::after,
+.blux-site-header .nav-group summary.active::after,
+.blux-site-header .nav-group[open] summary::after {
+  transform: scaleX(1);
+}
+
+.blux-site-header .nav-chevron {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.78;
+  transition: transform 180ms ease;
+}
+
+.blux-site-header .nav-chevron svg {
+  width: 10px;
+  height: 6px;
+  flex: none;
+}
+
+.blux-site-header .nav-group[open] .nav-chevron {
+  transform: rotate(180deg);
+}
+
+.blux-site-header .nav-group {
+  position: relative;
+}
+
+.blux-site-header .nav-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 280px;
+  padding: 10px;
+  background: rgba(11, 25, 44, 0.96);
+  border: 1px solid #2b4764;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 24px 48px rgba(2, 8, 18, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.blux-site-header .nav-panel a {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  color: #edf5ff;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.blux-site-header .nav-panel a.panel-row-inline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(115, 173, 219, 0.18);
+  margin-bottom: 4px;
+  padding-bottom: 12px;
+}
+
+.blux-site-header .nav-panel a small {
+  font-size: 11px;
+  font-weight: 400;
+  color: #8fb0cf;
+  line-height: 1.4;
+}
+
+.blux-site-header .nav-panel a:hover,
+.blux-site-header .nav-panel a:focus-visible {
+  background: rgba(57, 189, 235, 0.14);
+  color: #ffffff;
+}
+
+.blux-site-header .nav-arrow {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1;
+}
+
+@media (max-width: 800px) {
+  .event-page {
+    padding-top: 76px;
+  }
+
+  .blux-site-header {
+    height: 76px;
+    padding: 0 6%;
+  }
+
+  .blux-site-header .brand {
+    font-size: 30px;
+  }
+
+  .blux-site-header .brand img {
+    width: 35px;
+    height: 42px;
+  }
+
+  .blux-site-header .menu-toggle {
+    display: block;
+  }
+
+  .blux-site-header nav {
+    display: none;
+    position: absolute;
+    top: 76px;
+    left: 0;
+    right: 0;
+    background: #102035;
+    border-bottom: 1px solid #2b4764;
+    padding: 20px 6% 24px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .blux-site-header nav.open {
+    display: flex;
+  }
+
+  .blux-site-header .nav-panel {
+    position: static;
+    min-width: 0;
+    margin-top: 4px;
+    box-shadow: none;
+    background: #0a1728;
+  }
+}

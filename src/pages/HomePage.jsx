@@ -569,9 +569,9 @@ export function HomePage() {
       <MobileSpatialOpening />
       <SpatialOpening />
       <nav className="mobile-directory" aria-label="Explore Blux">
-        {navigationFacets.map((facet, i) => (
+        {navigationFacets.map(facet => (
           <a className="reveal" href={`/${facet.id}/`} key={facet.id}>
-            <span>0{i + 1}</span>
+            <span aria-hidden="true">◆</span>
             {facet.id === 'team' ? 'Team' : facet.id[0].toUpperCase() + facet.id.slice(1)}
             <span><ArrowIcon /></span>
           </a>
@@ -613,9 +613,7 @@ export function HomePage() {
                 )}
               </a>
               <div className="home-cat-body">
-                <span className="home-cat-kicker">
-                  {cat.index} / {cat.label}
-                </span>
+                <span className="home-cat-kicker">{cat.discipline}</span>
                 <h3>{cat.label}</h3>
                 <p>{cat.shortSummary}</p>
                 <div className="home-cat-tags">
