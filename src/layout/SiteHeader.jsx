@@ -14,7 +14,14 @@ function ChevronIcon() {
 
 export function SiteHeader({ menu, setMenu, category, isHome = false }) {
   const headerRef = useRef(null);
+  const retractedRef = useRef(false);
   const [retracted, setRetracted] = useState(false);
+
+  const updateRetracted = next => {
+    if (retractedRef.current === next) return;
+    retractedRef.current = next;
+    setRetracted(next);
+  };
 
   useEffect(() => {
     const dismiss = event => {
@@ -37,33 +44,36 @@ export function SiteHeader({ menu, setMenu, category, isHome = false }) {
   // down to the product showcase below, while smoothly retracting it over the unfolded geometric prism.
   useEffect(() => {
     if (!isHome) {
-      setRetracted(false);
+      updateRetracted(false);
       return undefined;
     }
 
     let frame = 0;
+    let spatial = document.querySelector('.spatial-opening');
     const evaluate = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         if (window.innerWidth <= 800 || menu) {
-          setRetracted(false);
+          updateRetracted(false);
           return;
         }
         const hasOpenDropdown = Boolean(headerRef.current?.querySelector('details[open]'));
         const hasFocusInside = Boolean(headerRef.current?.matches(':focus-within'));
         if (hasOpenDropdown || hasFocusInside) {
-          setRetracted(false);
+          updateRetracted(false);
           return;
         }
-        const spatial = document.querySelector('.spatial-opening');
+        if (!spatial || !spatial.isConnected) {
+          spatial = document.querySelector('.spatial-opening');
+        }
         if (!spatial) {
-          setRetracted(false);
+          updateRetracted(false);
           return;
         }
         const rect = spatial.getBoundingClientRect();
         const atTop = window.scrollY <= 40;
         const pastSpatial = rect.bottom <= 120;
-        setRetracted(!atTop && !pastSpatial);
+        updateRetracted(!atTop && !pastSpatial);
       });
     };
 

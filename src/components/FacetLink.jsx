@@ -1,16 +1,11 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import { ArrowIcon } from '@/components/ArrowIcon.jsx';
 
 // One navigation link shared by the desktop polygon facets and mobile cards.
-export function FacetLink({
-  item,
-  index,
-  visible,
-  mobile = false,
-  clipPath,
-  labelStyle,
-  opacity = 1,
-}) {
+export const FacetLink = forwardRef(function FacetLink(
+  { item, index, visible, mobile = false, clipPath, labelStyle, opacity = 1, contentRef },
+  ref
+) {
   const title = item.id === 'team' ? 'Team' : item.id === 'contact' ? 'Contact' : item.title;
   const description = item.id === 'contact' ? item.title : item.text;
 
@@ -33,6 +28,7 @@ export function FacetLink({
   if (clipPath && !mobile) {
     return (
       <a
+        ref={ref}
         className={`facet-link facet-link-${item.id} facet-link-polygon`}
         href={`/${item.id}/`}
         data-facet-entry={item.id}
@@ -44,7 +40,7 @@ export function FacetLink({
           pointerEvents: visible ? 'auto' : 'none',
         }}
       >
-        <div className="facet-link-content" style={{ ...labelStyle, opacity }}>
+        <div ref={contentRef} className="facet-link-content" style={{ ...labelStyle, opacity }}>
           {inner}
         </div>
       </a>
@@ -53,6 +49,7 @@ export function FacetLink({
 
   return (
     <a
+      ref={ref}
       className={`facet-link facet-link-${item.id}${mobile ? ' facet-link-mobile' : ''}`}
       href={`/${item.id}/`}
       data-facet-entry={item.id}
@@ -61,4 +58,4 @@ export function FacetLink({
       {inner}
     </a>
   );
-}
+});

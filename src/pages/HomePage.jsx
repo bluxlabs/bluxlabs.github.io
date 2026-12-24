@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import { Action } from '@/components/Action.jsx';
 import { ArrowIcon } from '@/components/ArrowIcon.jsx';
 import { FacetLink } from '@/components/FacetLink.jsx';
@@ -31,44 +31,34 @@ function affine(src, dst) {
   return `matrix(${values[0][0]} ${values[1][0]} ${values[0][1]} ${values[1][1]} ${values[0][2]} ${values[1][2]})`;
 }
 
-function MobileFacets({ progress, reduced }) {
-  const targets = [
-    [[260, 154], [390, 90], [390, 322]],
-    [[260, 154], [390, 322], [300, 408]],
-    [[260, 154], [300, 408], [180, 450]],
-    [[180, 450], [300, 408], [390, 480]],
-    [[0, 480], [180, 450], [390, 480]],
-  ];
-  return (
-    <svg className="mobile-facets" viewBox="0 0 390 480" preserveAspectRatio="none" aria-hidden="true">
-      {targets.map((points, i) => {
-        const source = brandFacets[i];
-        const raw = reduced ? 1 : clamp((progress - i * 0.045) / 0.85);
-        const t = raw * raw * (3 - 2 * raw);
-        const origin = source.basis.map(([x, y]) => [253 + x * 0.045, 140 + y * 0.045]);
-        const target = points.map((pt, j) => pt.map((v, k) => origin[j][k] + (v - origin[j][k]) * t));
-        return (
-          <path
-            key={i}
-            d={source.d}
-            transform={affine(source.basis, target)}
-            opacity={reduced ? 1 : clamp(progress * 12)}
-            fill={['#245dc3', '#173c73', '#1b427e', '#15325b', '#102849'][i]}
-            stroke="#416eab"
-            strokeWidth=".7"
-            vectorEffect="non-scaling-stroke"
-          />
-        );
-      })}
-    </svg>
-  );
-}
+// Precompute static logo origins, final transforms, clip paths, and JSON point payloads once at module load
+const LOGO_SCALE = 82 / 1000;
+const LOGO_OFFSET_Y = 222 + (95 - 82 * 1.1547) / 2;
 
-const facetClipPath = points =>
-  `polygon(${points.map(([x, y]) => `${((x / 1122) * 100).toFixed(4)}% ${((y / 1402) * 100).toFixed(4)}%`).join(', ')})`;
+const FACET_PRECOMPUTED = navigationFacets.map((item, i) => {
+  const source = brandFacets[i];
+  const origin = source.basis.map(([x, y]) => [743 + x * LOGO_SCALE, LOGO_OFFSET_Y + y * LOGO_SCALE]);
+  const clipPath = `polygon(${item.points
+    .map(([x, y]) => `${((x / 1122) * 100).toFixed(4)}% ${((y / 1402) * 100).toFixed(4)}%`)
+    .join(', ')})`;
+  return {
+    item,
+    source,
+    origin,
+    clipPath,
+    finalTransform: affine(source.basis, item.points),
+    originTransform: affine(source.basis, origin),
+    finalPointsJson: JSON.stringify(item.points),
+    labelStyle: {
+      left: `calc(${(item.box[0] / 1122) * 100}% + var(--facet-shift-x, 0%))`,
+      top: `calc(${(item.box[1] / 1402) * 100}% + var(--facet-shift-y, 0%))`,
+      width: `${(item.box[2] / 1122) * 100}%`,
+    },
+  };
+});
 
 // Build a deterministic self-similar hexagonal + equilateral triangular tessellation
-// anchored at the Blux prism origin V0 (784, 269) for translucent depth behind the glass facets.
+// anchored at the Blux prism origin V0 (784, 269) merged into minimal SVG <path> elements.
 function buildSelfSimilarHexTriLattice() {
   const originX = 784;
   const originY = 269;
@@ -79,7 +69,7 @@ function buildSelfSimilarHexTriLattice() {
   const macroEdges = [];
   const subEdges = [];
   const microEdges = [];
-  const glassShards = [];
+  const shardPaths = [];
   const seenMacro = new Set();
 
   const fmt = n => Number(n.toFixed(1));
@@ -123,13 +113,11 @@ function buildSelfSimilarHexTriLattice() {
           const m1 = mid(center, v1);
           const m2 = mid(v1, v2);
           const m3 = mid(v2, center);
-          subEdges.push(triPath(m1, m2, m3));
+          const tp = triPath(m1, m2, m3);
+          subEdges.push(tp);
 
           if ((k + Math.abs(q) + Math.abs(r)) % 3 === 0) {
-            glassShards.push({
-              points: `${fmt(m1[0])},${fmt(m1[1])} ${fmt(m2[0])},${fmt(m2[1])} ${fmt(m3[0])},${fmt(m3[1])}`,
-              opacity: distV0 < 320 ? 0.05 : 0.032,
-            });
+            shardPaths.push(tp);
           }
 
           if (hasMicro) {
@@ -147,7 +135,7 @@ function buildSelfSimilarHexTriLattice() {
     macroPath: macroEdges.join(''),
     subPath: subEdges.join(''),
     microPath: microEdges.join(''),
-    glassShards,
+    shardPath: shardPaths.join(''),
   };
 }
 
@@ -169,8 +157,7 @@ const PULSE_SPECS = [
     className: 'topo-pulse topo-pulse-a',
     duration: 7.5,
     delay: 0,
-    baseOpacity: 0.28,
-    progressOpacity: 0.54,
+    opacity: 0.72,
     points: [[0, 643], [784, 269], [691, 737], [1018, 1354]],
   },
   {
@@ -178,8 +165,7 @@ const PULSE_SPECS = [
     className: 'topo-pulse topo-pulse-b',
     duration: 9.5,
     delay: -3.2,
-    baseOpacity: 0.16,
-    progressOpacity: 0.56,
+    opacity: 0.64,
     points: [[784, 269], [453.31, 638], [102, 1030], [588, 1097], [1018, 1354]],
   },
   {
@@ -187,8 +173,7 @@ const PULSE_SPECS = [
     className: 'topo-pulse topo-pulse-c',
     duration: 11.0,
     delay: -6.4,
-    baseOpacity: 0.14,
-    progressOpacity: 0.46,
+    opacity: 0.54,
     points: [[784, 269], [1122, 960], [1018, 1354], [0, 1402]],
   },
 ];
@@ -226,7 +211,8 @@ const PULSE_DATA = PULSE_SPECS.map(spec => {
   return { ...spec, d, flares };
 });
 
-function SelfSimilarHexTriLattice() {
+// Static, memoized background lattice — rasterized once and cached on GPU
+const SelfSimilarHexTriLattice = memo(function SelfSimilarHexTriLattice() {
   return (
     <svg className="spatial-art hex-tri-lattice" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -238,44 +224,37 @@ function SelfSimilarHexTriLattice() {
       </defs>
       <circle cx="784" cy="269" r="340" fill="url(#hex-lattice-glow)" />
       <circle cx="1018" cy="1354" r="280" fill="url(#hex-lattice-glow)" opacity="0.65" />
-      <g>
-        {HEX_TRI_LATTICE.glassShards.map((shard, i) => (
-          <polygon key={i} points={shard.points} fill="#4dc8f5" fillOpacity={shard.opacity} />
-        ))}
-      </g>
-      <path
-        d={HEX_TRI_LATTICE.macroPath}
-        fill="none"
-        stroke="#4db8e6"
-        strokeWidth="0.6"
-        strokeOpacity="0.12"
-        vectorEffect="non-scaling-stroke"
-      />
-      <path
-        d={HEX_TRI_LATTICE.subPath}
-        fill="none"
-        stroke="#6ad6fa"
-        strokeWidth="0.55"
-        strokeOpacity="0.14"
-        vectorEffect="non-scaling-stroke"
-      />
-      <path
-        d={HEX_TRI_LATTICE.microPath}
-        fill="none"
-        stroke="#92e4ff"
-        strokeWidth="0.55"
-        strokeOpacity="0.18"
-        vectorEffect="non-scaling-stroke"
-      />
+      <path d={HEX_TRI_LATTICE.shardPath} fill="#4dc8f5" fillOpacity="0.036" />
+      <path d={HEX_TRI_LATTICE.macroPath} fill="none" stroke="#4db8e6" strokeWidth="0.65" strokeOpacity="0.12" />
+      <path d={HEX_TRI_LATTICE.subPath} fill="none" stroke="#6ad6fa" strokeWidth="0.55" strokeOpacity="0.14" />
+      <path d={HEX_TRI_LATTICE.microPath} fill="none" stroke="#92e4ff" strokeWidth="0.55" strokeOpacity="0.18" />
     </svg>
   );
-}
+});
 
-function TopologicalField({ progress, reduced }) {
-  const p = reduced ? 1 : progress;
-  const flareGroupOpacity = reduced ? 0 : clamp((p - 0.15) / 0.45);
+// Static filler triangles (underneath moving facets)
+const StaticManifoldBackground = memo(function StaticManifoldBackground() {
   return (
-    <svg className="spatial-art topo-field" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
+    <svg className="spatial-art static-manifold" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="#294b79" strokeWidth=".65" strokeLinejoin="round">
+        <polygon fill="#0d2647" fillOpacity="0.82" points="784,269 453.31,638 691,737" />
+        <polygon fill="#15325b" fillOpacity="0.82" points="102,1030 588,1097 573,1150" />
+        <polygon fill="#102849" fillOpacity="0.82" points="588,1097 1018,1354 573,1150" />
+        <path fill="none" d="M784 269L1122 960L1018 1354L1122 1402M453.31 638L102 1030L0 1013" />
+      </g>
+    </svg>
+  );
+});
+
+// Mask-free animated pulse & vertex bloom layer (clipped naturally by the opaque hero prisms above it)
+const TopologicalField = memo(function TopologicalField({ paused }) {
+  return (
+    <svg
+      className={`spatial-art topo-field${paused ? ' is-paused' : ''}`}
+      viewBox="0 0 1122 1402"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id="topo-spine-grad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#39bdeb" stopOpacity="0" />
@@ -288,146 +267,212 @@ function TopologicalField({ progress, reduced }) {
           <stop offset="58%" stopColor="#2caee8" stopOpacity="0.2" />
           <stop offset="100%" stopColor="#2caee8" stopOpacity="0" />
         </radialGradient>
-        <mask id="topo-exclude-paper" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1122" height="1402">
-          <rect width="1122" height="1402" fill="white" />
-          <polygon points="0,64 784,269 0,643" fill="black" />
-        </mask>
       </defs>
 
-      <g mask="url(#topo-exclude-paper)">
-        {/* Animated geodesic light pulses along the primary simplicial seams */}
-        <g fill="none" stroke="url(#topo-spine-grad)" strokeWidth="1.35" strokeLinecap="round" vectorEffect="non-scaling-stroke">
-          {PULSE_DATA.map(pulse => (
-            <path
-              key={pulse.id}
-              className={pulse.className}
-              d={pulse.d}
-              pathLength="100"
-              opacity={reduced ? 0 : pulse.baseOpacity + p * pulse.progressOpacity}
-            />
-          ))}
-        </g>
+      <g fill="none" stroke="url(#topo-spine-grad)" strokeWidth="1.4" strokeLinecap="round">
+        {PULSE_DATA.map(pulse => (
+          <path key={pulse.id} className={pulse.className} d={pulse.d} pathLength="100" opacity={pulse.opacity} />
+        ))}
+      </g>
 
-        {/* Soft optical vertex bloom (泛光) — invisible at rest, flares only when a light pulse passes through */}
-        <g className="topo-vertex-flares" opacity={flareGroupOpacity}>
-          {PULSE_DATA.flatMap(pulse =>
-            pulse.flares.map(flare => (
-              <circle
-                key={flare.id}
-                className="topo-vertex-flare"
-                cx={flare.x}
-                cy={flare.y}
-                r={flare.primary ? 34 : 26}
-                fill="url(#topo-vertex-bloom-grad)"
-                style={{
-                  animationDuration: `${flare.duration}s`,
-                  animationDelay: `${flare.delay}s`,
-                }}
-              />
-            ))
-          )}
-        </g>
+      <g className="topo-vertex-flares">
+        {PULSE_DATA.flatMap(pulse =>
+          pulse.flares.map(flare => (
+            <circle
+              key={flare.id}
+              className="topo-vertex-flare"
+              cx={flare.x}
+              cy={flare.y}
+              r={flare.primary ? 34 : 26}
+              fill="url(#topo-vertex-bloom-grad)"
+              style={{
+                animationDuration: `${flare.duration}s`,
+                animationDelay: `${flare.delay}s`,
+              }}
+            />
+          ))
+        )}
       </g>
     </svg>
   );
-}
+});
+
+const DesktopFacetLightLayer = memo(function DesktopFacetLightLayer() {
+  return (
+    <>
+      {FACET_PRECOMPUTED.map(({ item, source, finalTransform }) => (
+        <DesktopFacetLight key={item.id} item={item} source={source} transform={finalTransform} />
+      ))}
+    </>
+  );
+});
 
 function SpatialOpening() {
-  const ref = useRef(null);
-  const [progress, setProgress] = useState(0);
+  const sectionRef = useRef(null);
+  const pathRefs = useRef([]);
+  const linkRefs = useRef([]);
+  const contentRefs = useRef([]);
+  const logoRef = useRef(null);
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [offscreen, setOffscreen] = useState(false);
 
+  // Pause CSS animations automatically once the opening canvas is scrolled offscreen
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const obs = new IntersectionObserver(
+      entries => {
+        setOffscreen(!entries[0]?.isIntersecting);
+      },
+      { rootMargin: '120px 0px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  // Drive unfolding transforms via direct DOM refs in rAF -> ZERO React re-renders during scroll!
   useEffect(() => {
     let frame = 0;
+    let lastProgress = -1;
+    let lastHintUnfold = -1;
     const media = matchMedia('(prefers-reduced-motion: reduce)');
-    const change = () => setReduced(media.matches);
+
+    const applyProgress = p => {
+      if (Math.abs(p - lastProgress) < 0.0004) return;
+      lastProgress = p;
+
+      // --unfold is only used by .spatial-opening::after scroll hint over p in [0, 0.2];
+      // avoid mutating an inherited custom property on the whole subtree past 0.2.
+      const hintUnfold = p >= 0.2 ? 0.2 : p;
+      if (sectionRef.current && Math.abs(hintUnfold - lastHintUnfold) > 0.001) {
+        lastHintUnfold = hintUnfold;
+        sectionRef.current.style.setProperty('--unfold', hintUnfold.toFixed(3));
+      }
+      if (logoRef.current) {
+        logoRef.current.setAttribute('opacity', reduced ? '0' : String(clamp(1 - p * 7)));
+      }
+
+      const pathOpacity = reduced ? 1 : clamp(p * 9);
+      for (let i = 0; i < FACET_PRECOMPUTED.length; i++) {
+        const entry = FACET_PRECOMPUTED[i];
+        const raw = reduced ? 1 : clamp((p - i * 0.025) / 0.52);
+        const pathEl = pathRefs.current[i];
+        if (pathEl) {
+          if (raw >= 1) {
+            pathEl.setAttribute('transform', entry.finalTransform);
+          } else if (raw <= 0) {
+            pathEl.setAttribute('transform', entry.originTransform);
+          } else {
+            const t = raw * raw * (3 - 2 * raw);
+            const target = entry.item.points.map((pt, j) =>
+              pt.map((v, k) => entry.origin[j][k] + (v - entry.origin[j][k]) * t)
+            );
+            pathEl.setAttribute('transform', affine(entry.source.basis, target));
+          }
+          pathEl.setAttribute('opacity', String(pathOpacity));
+        }
+
+        const labelOpacity = reduced ? 1 : clamp((raw - 0.94) * 18);
+        const isVisible = labelOpacity > 0.9;
+        const linkEl = linkRefs.current[i];
+        const contentEl = contentRefs.current[i];
+        if (linkEl) {
+          linkEl.style.visibility = labelOpacity > 0.02 ? 'visible' : 'hidden';
+          linkEl.style.pointerEvents = isVisible ? 'auto' : 'none';
+          linkEl.tabIndex = isVisible ? 0 : -1;
+        }
+        if (contentEl) {
+          contentEl.style.opacity = String(labelOpacity);
+        }
+      }
+    };
+
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (!ref.current) return;
-        const width = ref.current.clientWidth || 1122;
-        setProgress(clamp(-ref.current.getBoundingClientRect().top / (width * 0.62)));
+        if (!sectionRef.current) return;
+        const width = sectionRef.current.clientWidth || 1122;
+        const next = reduced ? 1 : clamp(-sectionRef.current.getBoundingClientRect().top / (width * 0.62));
+        applyProgress(next);
       });
     };
+
+    const onReduceChange = () => setReduced(media.matches);
     update();
-    media.addEventListener('change', change);
-    addEventListener('scroll', update, { passive: true });
-    addEventListener('resize', update);
+    media.addEventListener('change', onReduceChange);
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
     return () => {
       cancelAnimationFrame(frame);
-      media.removeEventListener('change', change);
-      removeEventListener('scroll', update);
-      removeEventListener('resize', update);
+      media.removeEventListener('change', onReduceChange);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
     };
-  }, []);
+  }, [reduced]);
 
   return (
-    <section className="spatial-opening" style={{ '--unfold': reduced ? 1 : progress }} ref={ref} aria-label="Blux introduction">
+    <section
+      className="spatial-opening"
+      style={{ '--unfold': reduced ? 1 : 0 }}
+      ref={sectionRef}
+      aria-label="Blux introduction"
+    >
       <SelfSimilarHexTriLattice />
-      <svg className="spatial-art" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
-        <polygon className="desktop-paper" fill="#f5f6f8" points="0,64 784,269 0,643" />
-        <polygon className="mobile-paper" fill="#f5f6f8" points="0,64 1122,269 0,880" />
-        <polygon fill="#245dc3" points="784,269 1122,17 1122,577" />
-        <g stroke="#294b79" strokeWidth=".65" strokeLinejoin="round">
-          <polygon fill="#0d2647" fillOpacity="0.82" points="784,269 453.31,638 691,737" />
-          <polygon fill="#15325b" fillOpacity="0.82" points="102,1030 588,1097 573,1150" />
-          <polygon fill="#102849" fillOpacity="0.82" points="588,1097 1018,1354 573,1150" />
-          <path fill="none" d="M784 269L1122 960L1018 1354L1122 1402M453.31 638L102 1030L0 1013" />
-        </g>
-      </svg>
+      <StaticManifoldBackground />
       <svg className="spatial-art moving-facets" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
-        {navigationFacets.map((item, i) => {
-          const raw = reduced ? 1 : clamp((progress - i * 0.025) / 0.52);
-          const t = raw * raw * (3 - 2 * raw);
-          const source = brandFacets[i];
-          const logoScale = 82 / 1000;
-          const logoOffsetY = 222 + (95 - 82 * 1.1547) / 2;
-          const origin = source.basis.map(([x, y]) => [743 + x * logoScale, logoOffsetY + y * logoScale]);
-          const target = item.points.map((pt, j) => pt.map((v, k) => origin[j][k] + (v - origin[j][k]) * t));
-          return (
-            <g key={item.id} data-facet={item.id} data-facet-points={JSON.stringify(target)}>
-              <path
-                opacity={reduced ? 1 : clamp(progress * 9)}
-                d={source.d}
-                transform={affine(source.basis, target)}
-                fill={item.color}
-                fillOpacity="0.8"
-                stroke="#294b79"
-                strokeWidth=".7"
-                strokeLinejoin="round"
-                vectorEffect="non-scaling-stroke"
-              />
-            </g>
-          );
-        })}
-        <image href="/assets/logo.svg" x="743" y="222" width="82" height="95" opacity={reduced ? 0 : clamp(1 - progress * 7)} />
-      </svg>
-      {navigationFacets.map((item, i) => (
-        <DesktopFacetLight key={item.id} item={item} source={brandFacets[i]} transform={affine(brandFacets[i].basis, item.points)} />
-      ))}
-      <TopologicalField progress={progress} reduced={reduced} />
-      <nav className="facet-navigation" aria-label="Explore Blux">
-        {navigationFacets.map((item, i) => {
-          const raw = reduced ? 1 : clamp((progress - i * 0.025) / 0.52);
-          const opacity = reduced ? 1 : clamp((raw - 0.94) * 18);
-          return (
-            <FacetLink
-              key={item.id}
-              item={item}
-              index={i}
-              visible={opacity > 0.9}
-              opacity={opacity}
-              clipPath={facetClipPath(item.points)}
-              labelStyle={{
-                left: `calc(${(item.box[0] / 1122) * 100}% + var(--facet-shift-x, 0%))`,
-                top: `calc(${(item.box[1] / 1402) * 100}% + var(--facet-shift-y, 0%))`,
-                width: `${(item.box[2] / 1122) * 100}%`,
+        {FACET_PRECOMPUTED.map(({ item, source, originTransform, finalTransform, finalPointsJson }, i) => (
+          <g key={item.id} data-facet={item.id} data-facet-points={finalPointsJson}>
+            <path
+              ref={el => {
+                pathRefs.current[i] = el;
               }}
+              opacity={reduced ? 1 : 0}
+              d={source.d}
+              transform={reduced ? finalTransform : originTransform}
+              fill={item.color}
+              fillOpacity="0.8"
+              stroke="#294b79"
+              strokeWidth=".7"
+              strokeLinejoin="round"
             />
-          );
-        })}
+          </g>
+        ))}
+      </svg>
+      <DesktopFacetLightLayer />
+      <TopologicalField paused={offscreen || reduced} />
+      {/* Opaque white paper & cobalt brand prism layered above pulses so zero SVG <mask> is needed */}
+      <svg className="spatial-art hero-prisms" viewBox="0 0 1122 1402" preserveAspectRatio="none" aria-hidden="true">
+        <polygon className="desktop-paper" fill="#f5f6f8" points="0,64 784,269 0,643" />
+        <polygon fill="#245dc3" points="784,269 1122,17 1122,577" />
+        <image
+          ref={logoRef}
+          href="/assets/logo.svg"
+          x="743"
+          y="222"
+          width="82"
+          height="95"
+          opacity={reduced ? 0 : 1}
+        />
+      </svg>
+      <nav className="facet-navigation" aria-label="Explore Blux">
+        {FACET_PRECOMPUTED.map(({ item, clipPath, labelStyle }, i) => (
+          <FacetLink
+            key={item.id}
+            ref={el => {
+              linkRefs.current[i] = el;
+            }}
+            contentRef={el => {
+              contentRefs.current[i] = el;
+            }}
+            item={item}
+            index={i}
+            visible={reduced}
+            opacity={reduced ? 1 : 0}
+            clipPath={clipPath}
+            labelStyle={labelStyle}
+          />
+        ))}
       </nav>
-      <MobileFacets progress={progress} reduced={reduced} />
       <div className="spatial-slogan">
         <h1>
           Instruments
@@ -474,11 +519,15 @@ function MobileSpatialOpening() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         if (!ref.current) return;
-        setScroll({
-          y: -ref.current.getBoundingClientRect().top,
-          height: innerHeight,
-          width: ref.current.clientWidth,
-          reduced: media.matches,
+        const nextY = -ref.current.getBoundingClientRect().top;
+        setScroll(prev => {
+          if (Math.abs(prev.y - nextY) < 1 && prev.reduced === media.matches) return prev;
+          return {
+            y: nextY,
+            height: innerHeight,
+            width: ref.current.clientWidth,
+            reduced: media.matches,
+          };
         });
       });
     };
@@ -524,7 +573,6 @@ function MobileSpatialOpening() {
                 d={source.d}
                 transform={affine(source.basis, target)}
                 opacity={scroll.reduced ? 1 : clamp(scroll.y / 60)}
-                vectorEffect="non-scaling-stroke"
                 fill={['#10243d', '#153968', '#10283f', '#1b427e', '#112b49'][i]}
                 stroke="#426797"
                 strokeWidth=".8"
@@ -564,10 +612,18 @@ function MobileSpatialOpening() {
 }
 
 export function HomePage() {
+  const [isMobile, setIsMobile] = useState(() => matchMedia('(max-width: 800px)').matches);
+
+  useEffect(() => {
+    const mq = matchMedia('(max-width: 800px)');
+    const onChange = () => setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   return (
     <>
-      <MobileSpatialOpening />
-      <SpatialOpening />
+      {isMobile ? <MobileSpatialOpening /> : <SpatialOpening />}
       <nav className="mobile-directory" aria-label="Explore Blux">
         {navigationFacets.map(facet => (
           <a className="reveal" href={`/${facet.id}/`} key={facet.id}>
@@ -603,12 +659,12 @@ export function HomePage() {
                 aria-label={`Explore ${cat.label}`}
               >
                 {cat.heroImage ? (
-                  <img src={cat.heroImage} alt={cat.heroAlt} loading="eager" decoding="async" />
+                  <img src={cat.heroImage} alt={cat.heroAlt} loading="lazy" decoding="async" />
                 ) : (
                   <div className="home-cat-workflow" aria-hidden="true">
-                    <span>01 · Experimental files &amp; metadata</span>
-                    <span>02 · Automated processing pipelines</span>
-                    <span>03 · Traceable scientific outputs</span>
+                    <span>Experimental files &amp; metadata</span>
+                    <span>Automated processing pipelines</span>
+                    <span>Traceable scientific outputs</span>
                   </div>
                 )}
               </a>

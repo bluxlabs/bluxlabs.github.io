@@ -1,10 +1,12 @@
 /* Self-similar hex-triangle lattice + geodesic light pulses & pass-through vertex bloom */
-.hex-tri-lattice {pointer-events: none; z-index: 0;}
-.moving-facets {z-index: 1;}
-.facet-light-slot {z-index: 2;}
-.topo-field {pointer-events: none; z-index: 2;}
-.facet-navigation {z-index: 3;}
-.spatial-slogan, .spatial-aside {z-index: 4;}
+.hex-tri-lattice {pointer-events: none; z-index: 0; contain: strict;}
+.static-manifold {pointer-events: none; z-index: 0; contain: strict;}
+.moving-facets {z-index: 1; contain: layout style paint;}
+.facet-light-slot {z-index: 2; contain: layout style paint;}
+.topo-field {pointer-events: none; z-index: 2; contain: strict;}
+.hero-prisms {pointer-events: none; z-index: 3; contain: strict;}
+.facet-navigation {z-index: 4;}
+.spatial-slogan, .spatial-aside {z-index: 5;}
 
 /* Single pulse travels 0..100 cleanly across pathLength="100" (dash=14, travel=128) */
 .topo-pulse {stroke-dasharray: 14 186; stroke-dashoffset: 14;}
@@ -21,9 +23,16 @@
   pointer-events: none;
 }
 
+/* Pause offscreen SVG animations so scrolling the lower catalog runs at zero animation cost */
+.topo-field.is-paused .topo-pulse,
+.topo-field.is-paused .topo-vertex-flare {
+  animation-play-state: paused;
+}
+
 /* Homepage header retracts smoothly while scrolling through the unfolded geometric canvas */
 .site-header {
   transition: transform 320ms var(--motion-ease), opacity 240ms ease;
+  will-change: transform;
 }
 .site-header.is-retracted {
   transform: translateY(-100%);
