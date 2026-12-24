@@ -8,7 +8,6 @@ import { slug } from '@/lib/slug.js';
 export function PersonDetailPage({ route }) {
   const person = route.params.person;
   const statement = content.statements.find(s => s.author === person.name);
-  const index = String(content.people.indexOf(person) + 1).padStart(2, '0');
 
   return (
     <article className="detail-page person-detail">
@@ -29,7 +28,6 @@ export function PersonDetailPage({ route }) {
           )}
           <div className="profile-index">
             <span>BLUX / TEAM</span>
-            <span>{index}</span>
           </div>
         </div>
         <div className="profile-content">

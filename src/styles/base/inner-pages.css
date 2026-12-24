@@ -91,8 +91,7 @@
 .profile-layout {grid-template-columns: minmax(240px, .95fr) minmax(0, 1.65fr); max-width: 1180px; gap: 8%;}
 .profile-visual {align-self: start;}
 .profile-image {display: block; width: 100%;}
-.profile-index {display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; background: var(--chapter-blue); color: var(--chapter-ink); font-size: 11px; letter-spacing: .13em;}
-.profile-index > span:last-child {font-size: 30px; font-weight: 600; letter-spacing: -.06em;}
+.profile-index {display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: var(--chapter-blue); color: var(--chapter-ink); font-size: 11px; font-weight: 600; letter-spacing: .13em;}
 .profile-content {min-width: 0;}
 .subpage .profile-content > .eyebrow {color: #7fdbf8; margin: 4px 0 16px;}
 .subpage .profile-layout h1 {font-weight: 600; font-size: clamp(46px, 5.2vw, 76px); margin-bottom: 26px;}

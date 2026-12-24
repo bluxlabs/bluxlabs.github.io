@@ -5,7 +5,7 @@ import { ChapterFacet } from '@/components/ChapterFacet.jsx';
 import content from '@/data/content.json';
 import { personUrl, slug } from '@/lib/slug.js';
 
-function TeamCard({ person, index }) {
+function TeamCard({ person }) {
   const [sunlit, setSunlit] = useState(false);
   const taps = useRef({ count: 0, last: 0 });
   const timer = useRef(null);
@@ -63,10 +63,7 @@ function TeamCard({ person, index }) {
         portrait
       )}
       <div className="person-caption">
-        <p className="eyebrow">
-          <span className="person-index">{String(index + 1).padStart(2, '0')}</span>
-          {person.role}
-        </p>
+        <p className="eyebrow">{person.role}</p>
         <h2 className="card-title">
           {person.name === 'Sol Wang' ? (
             <button type="button" className="sol-name" onClick={tap}>
@@ -106,8 +103,8 @@ export function TeamIndexPage() {
         </p>
       </div>
       <div className="team-grid">
-        {content.people.map((person, i) => (
-          <TeamCard key={person.name} person={person} index={i} />
+        {content.people.map(person => (
+          <TeamCard key={person.name} person={person} />
         ))}
       </div>
     </section>
