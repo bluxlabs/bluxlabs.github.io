@@ -370,7 +370,6 @@ function SpatialOpening() {
         <polygon fill="#245dc3" points="784,269 1122,17 1122,577" />
         <g stroke="#294b79" strokeWidth=".65" strokeLinejoin="round">
           <polygon fill="#0d2647" fillOpacity="0.82" points="784,269 453.31,638 691,737" />
-          <polygon fill="#153968" fillOpacity="0.82" points="784,269 691,737 747,491" />
           <polygon fill="#15325b" fillOpacity="0.82" points="102,1030 588,1097 573,1150" />
           <polygon fill="#102849" fillOpacity="0.82" points="588,1097 1018,1354 573,1150" />
           <path fill="none" d="M784 269L1122 960L1018 1354L1122 1402M453.31 638L102 1030L0 1013" />
