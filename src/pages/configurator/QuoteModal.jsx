@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowIcon } from '@/components/ArrowIcon.jsx';
 import { IN_THE_BOX, SHIPPING_REGIONS, formatCurrency } from '@/data/configurator-catalog.js';
+import { issueFormalQuote } from '@/lib/store-api.js';
 
 function formatDateIso(date) {
   return date.toISOString().slice(0, 10);
 }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function QuoteModal({
   buyer,
@@ -16,8 +19,12 @@ export function QuoteModal({
   issueDate,
   validUntilDate,
   hasTaxExemptFile = false,
+  issuedQuote = null,
+  onQuoteIssued,
   onSwitchToPo,
 }) {
+  const [issuing, setIssuing] = useState(false);
+  const [issueError, setIssueError] = useState('');
   const inBoxItems = IN_THE_BOX[config.model] || IN_THE_BOX.kit;
   const inBoxSummary = inBoxItems.map(item => item.title).join(' · ');
   const isTaxExempt = Boolean(config.taxExemptOrVat || buyer.taxId.trim() || hasTaxExemptFile);
@@ -30,6 +37,35 @@ export function QuoteModal({
       region: nextRegion,
       shippingZone: nextRegion === 'US' ? 'us' : 'intl',
     });
+  }
+
+  async function handleGenerateOfficialPdf() {
+    if (!buyer.institution.trim()) {
+      setIssueError('Enter your institution or laboratory name.');
+      return;
+    }
+    if (buyer.piName.trim().length < 2) {
+      setIssueError('Enter the PI or buyer name (at least 2 characters).');
+      return;
+    }
+    if (!EMAIL_RE.test(buyer.email.trim())) {
+      setIssueError('Enter a valid institutional email address.');
+      return;
+    }
+
+    setIssuing(true);
+    setIssueError('');
+    try {
+      const result = await issueFormalQuote({ config, buyer, hasTaxExemptFile });
+      onQuoteIssued?.(result);
+      if (result.resolvedPdfUrl) {
+        window.open(result.resolvedPdfUrl, '_blank', 'noopener,noreferrer');
+      }
+    } catch (err) {
+      setIssueError(err?.message || 'Unable to generate PDF quote right now.');
+    } finally {
+      setIssuing(false);
+    }
   }
 
   return (
@@ -111,14 +147,50 @@ export function QuoteModal({
           </label>
         </div>
 
+        {issueError && <p className="cfg-error-msg">{issueError}</p>}
+
+        {issuedQuote?.quote && (
+          <div className="cfg-issued-banner" role="status">
+            <div className="cfg-issued-head">
+              <span className="cfg-check-badge">
+                OFFICIAL QUOTE ISSUED · {issuedQuote.pdfRenderer === 'typst' ? 'TYPST A4 PDF' : 'PDF READY'}
+              </span>
+              <strong className="cfg-mono">{issuedQuote.quote.quoteNumber}</strong>
+            </div>
+            <p>
+              Server-verified A4 quotation generated.
+              {issuedQuote.pdfSha256 ? ` SHA-256: ${issuedQuote.pdfSha256.slice(0, 12)}…` : ''}
+            </p>
+            <div className="cfg-issued-links">
+              <a
+                href={issuedQuote.resolvedPdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cfg-btn-primary"
+              >
+                <span>Open / Download Official PDF</span>
+                <ArrowIcon />
+              </a>
+            </div>
+          </div>
+        )}
+
         <div className="cfg-quote-actions">
-          <button type="button" className="cfg-btn-primary" onClick={() => window.print()}>
-            <span>Print / Save A4 PDF</span>
+          <button
+            type="button"
+            className="cfg-btn-primary"
+            disabled={issuing}
+            onClick={handleGenerateOfficialPdf}
+          >
+            <span>{issuing ? 'Generating Official PDF…' : issuedQuote ? 'Re-issue Official PDF' : 'Generate Official PDF'}</span>
             <ArrowIcon />
           </button>
           <button type="button" className="cfg-btn-secondary" onClick={onSwitchToPo}>
             <span>Upload Signed PO (0% Fee)</span>
             <ArrowIcon />
+          </button>
+          <button type="button" className="cfg-btn-ghost" onClick={() => window.print()}>
+            <span>Print Preview</span>
           </button>
         </div>
       </div>
@@ -135,7 +207,9 @@ export function QuoteModal({
               </div>
             </div>
             <div className="pdf-meta">
-              <span className="pdf-tag">FORMAL QUOTATION · PROTOTYPE</span>
+              <span className="pdf-tag">
+                {issuedQuote?.quote ? 'FORMAL QUOTATION · SERVER ISSUED' : 'FORMAL QUOTATION · PREVIEW'}
+              </span>
               <dl>
                 <div>
                   <dt>Quote #</dt>

@@ -10,6 +10,7 @@ import {
   defaultAccessoriesFor,
   formatCurrency,
 } from '@/data/configurator-catalog.js';
+import { STORE_API_BASE, checkStoreHealth } from '@/lib/store-api.js';
 import '@/styles/pages/configurator.css';
 
 const QuoteModal = lazy(() => import('@/pages/configurator/QuoteModal.jsx').then(m => ({ default: m.QuoteModal })));
@@ -78,22 +79,43 @@ export function ConfiguratorWorkspace() {
 
   const [poForm, setPoForm] = useState({
     poNumber: '',
+    poFile: null,
     fileName: '',
     fileSize: 0,
     fileError: '',
+    taxExemptFile: null,
     taxExemptFileName: '',
     taxExemptFileSize: 0,
     taxExemptFileError: '',
     submitted: false,
+    submitting: false,
+    submitError: '',
+    orderResult: null,
   });
+
+  const [apiHealth, setApiHealth] = useState(null);
+  const [issuedQuote, setIssuedQuote] = useState(null);
 
   const dialogRef = useRef(null);
   const quoteSeedRef = useRef(Math.floor(1000 + Math.random() * 9000));
   const issueDate = useMemo(() => new Date(), []);
   const validUntilDate = useMemo(() => new Date(issueDate.getTime() + 30 * 86400000), [issueDate]);
-  const quoteNumber = useMemo(() => buildQuoteNumber(issueDate, quoteSeedRef.current), [issueDate]);
+  const draftQuoteNumber = useMemo(() => buildQuoteNumber(issueDate, quoteSeedRef.current), [issueDate]);
+  const activeQuoteNumber = issuedQuote?.quote?.quoteNumber || draftQuoteNumber;
   const computed = useMemo(() => computeConfiguration(config), [config]);
   const activePhoto = GALLERY_PHOTOS.find(p => p.id === photoId) || GALLERY_PHOTOS[0];
+
+  useEffect(() => {
+    const controller = new AbortController();
+    checkStoreHealth(controller.signal)
+      .then(data => setApiHealth({ ok: true, ...data }))
+      .catch(() => setApiHealth({ ok: false }));
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    setIssuedQuote(null);
+  }, [config]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -105,15 +127,8 @@ export function ConfiguratorWorkspace() {
       if (dialog.open) dialog.close();
       document.body.style.overflow = '';
     }
-    function selectShippingZone(zoneId) {
-    setConfig(prev => ({
-      ...prev,
-      shippingZone: zoneId,
-      region: zoneId === 'us' ? 'US' : prev.region === 'US' ? 'EU' : prev.region,
-    }));
-  }
 
-  return () => {
+    return () => {
       document.body.style.overflow = '';
     };
   }, [modalMode]);
@@ -154,9 +169,19 @@ export function ConfiguratorWorkspace() {
   return (
     <article className="detail-page cfg-page">
       <div className="cfg-subtle-notice" role="status">
-        <span>Prototype catalog</span>
+        <span>Internal preview</span>
         <span>·</span>
         <span>Displayed figures are estimates pending official Blux price list</span>
+        {apiHealth && (
+          <>
+            <span>·</span>
+            <span className={`cfg-api-pill ${apiHealth.ok ? 'is-live' : 'is-offline'}`}>
+              {apiHealth.ok
+                ? `Live API (${STORE_API_BASE.replace(/^https?:\/\//, '')}${apiHealth.typstAvailable ? ' · Typst PDF' : ''})`
+                : 'API offline — local preview mode'}
+            </span>
+          </>
+        )}
       </div>
 
       {/* ABOVE-THE-FOLD 2-COLUMN SHOP SPLIT (Basler layout) */}
@@ -341,17 +366,23 @@ export function ConfiguratorWorkspace() {
                 config={config}
                 onPatchConfig={patchConfig}
                 computed={computed}
-                quoteNumber={quoteNumber}
+                quoteNumber={activeQuoteNumber}
                 issueDate={issueDate}
                 validUntilDate={validUntilDate}
                 hasTaxExemptFile={Boolean(poForm.taxExemptFileName)}
+                issuedQuote={issuedQuote}
+                onQuoteIssued={setIssuedQuote}
                 onSwitchToPo={() => setModalMode('po')}
               />
             )}
 
             {modalMode === 'po' && (
               <PoUploadModal
-                quoteNumber={quoteNumber}
+                quoteNumber={activeQuoteNumber}
+                issuedQuote={issuedQuote}
+                onQuoteIssued={setIssuedQuote}
+                config={config}
+                buyer={buyer}
                 poForm={poForm}
                 setPoForm={setPoForm}
                 onBackToQuote={() => setModalMode('quote')}
@@ -361,6 +392,9 @@ export function ConfiguratorWorkspace() {
             {modalMode === 'stripe' && (
               <StripePreviewModal
                 config={config}
+                buyer={buyer}
+                setBuyer={setBuyer}
+                issuedQuote={issuedQuote}
                 computed={computed}
                 onPatchConfig={patchConfig}
                 onSwitchToQuote={() => setModalMode('quote')}

@@ -1,13 +1,46 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowIcon } from '@/components/ArrowIcon.jsx';
 import { SHIPPING_REGIONS, formatCurrency } from '@/data/configurator-catalog.js';
+import { createStripeCheckout } from '@/lib/store-api.js';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function StripePreviewModal({
   config,
+  buyer,
+  setBuyer,
+  issuedQuote = null,
   computed,
   onPatchConfig,
   onSwitchToQuote,
 }) {
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [sessionResult, setSessionResult] = useState(null);
+
+  async function handleStartCheckout() {
+    if (!EMAIL_RE.test(buyer?.email?.trim() || '')) {
+      setError('Enter a valid email address to create a Stripe Checkout session.');
+      return;
+    }
+    setSubmitting(true);
+    setError('');
+    try {
+      const result = await createStripeCheckout({
+        config,
+        buyer,
+        quoteNumber: issuedQuote?.quote?.quoteNumber || undefined,
+      });
+      setSessionResult(result);
+      if (result.mode === 'live' && result.checkoutUrl) {
+        window.location.href = result.checkoutUrl;
+      }
+    } catch (err) {
+      setError(err?.message || 'Unable to start card checkout.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
   return (
     <div className="cfg-po-panel">
       <p className="eyebrow">DIRECT CARD CHECKOUT · STRIPE HOSTED</p>
@@ -32,9 +65,26 @@ export function StripePreviewModal({
       </table>
 
       <div className="cfg-form-grid">
-        <label className="is-full">
+        <label>
+          <span>Receipt &amp; Order Email *</span>
+          <input
+            type="email"
+            value={buyer?.email || ''}
+            onChange={e => setBuyer?.(p => ({ ...p, email: e.target.value }))}
+            placeholder="j.doe@university.edu"
+          />
+        </label>
+        <label>
           <span>Shipping Region (Flat-Rate Express)</span>
-          <select value={config.region} onChange={e => onPatchConfig({ region: e.target.value })}>
+          <select
+            value={config.region}
+            onChange={e =>
+              onPatchConfig({
+                region: e.target.value,
+                shippingZone: e.target.value === 'US' ? 'us' : 'intl',
+              })
+            }
+          >
             {SHIPPING_REGIONS.map(region => (
               <option key={region.id} value={region.id}>
                 {region.label} — {formatCurrency(region.flatUsd, config.currency)}
@@ -72,9 +122,27 @@ export function StripePreviewModal({
         </div>
       )}
 
+      {error && <p className="cfg-error-msg">{error}</p>}
+
+      {sessionResult && (
+        <div className="cfg-po-confirmed" role="status">
+          <span className="cfg-check-badge">
+            STRIPE {String(sessionResult.mode || 'mock').toUpperCase()} SESSION CREATED
+          </span>
+          <h4>Order {sessionResult.order?.orderNumber} ready</h4>
+          <p>
+            Session <strong className="cfg-mono">{sessionResult.sessionId}</strong> created on the live server.
+            {sessionResult.mode !== 'live'
+              ? ' Stripe is currently in preview mock mode; switching STRIPE_MODE=live will redirect directly to Stripe Hosted Checkout.'
+              : ''}
+          </p>
+        </div>
+      )}
+
       <div className="cfg-quote-actions">
-        <button type="button" className="cfg-btn-primary" disabled>
-          <span>Continue to Stripe Checkout (Live after launch)</span>
+        <button type="button" className="cfg-btn-primary" disabled={submitting} onClick={handleStartCheckout}>
+          <span>{submitting ? 'Creating Session…' : 'Continue to Stripe Checkout'}</span>
+          <ArrowIcon />
         </button>
         <button type="button" className="cfg-btn-secondary" onClick={onSwitchToQuote}>
           <span>Use 0% Fee PDF Quote / PO</span>

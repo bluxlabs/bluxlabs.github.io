@@ -1,27 +1,41 @@
 import React from 'react';
 import { ArrowIcon } from '@/components/ArrowIcon.jsx';
+import { issueFormalQuote, submitInstitutionalPo } from '@/lib/store-api.js';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export function PoUploadModal({ quoteNumber, poForm, setPoForm, onBackToQuote }) {
+export function PoUploadModal({
+  quoteNumber,
+  issuedQuote = null,
+  onQuoteIssued,
+  config,
+  buyer,
+  poForm,
+  setPoForm,
+  onBackToQuote,
+}) {
   function handlePoFileChange(e) {
     const file = e.target.files?.[0];
     if (!file) return;
     const allowed = ['application/pdf', 'image/png', 'image/jpeg'];
     if (!allowed.includes(file.type)) {
-      setPoForm(prev => ({ ...prev, fileName: '', fileSize: 0, fileError: 'Only PDF, PNG, or JPG files are accepted for Purchase Orders.' }));
+      setPoForm(prev => ({ ...prev, poFile: null, fileName: '', fileSize: 0, fileError: 'Only PDF, PNG, or JPG files are accepted for Purchase Orders.' }));
       return;
     }
     if (file.size > MAX_UPLOAD_BYTES) {
-      setPoForm(prev => ({ ...prev, fileName: '', fileSize: 0, fileError: 'Purchase Order file exceeds the 10 MB security limit.' }));
+      setPoForm(prev => ({ ...prev, poFile: null, fileName: '', fileSize: 0, fileError: 'Purchase Order file exceeds the 10 MB security limit.' }));
       return;
     }
     setPoForm(prev => ({
       ...prev,
+      poFile: file,
       fileName: file.name,
       fileSize: file.size,
       fileError: '',
+      submitError: '',
       submitted: false,
+      orderResult: null,
     }));
   }
 
@@ -32,6 +46,7 @@ export function PoUploadModal({ quoteNumber, poForm, setPoForm, onBackToQuote })
     if (!allowed.includes(file.type)) {
       setPoForm(prev => ({
         ...prev,
+        taxExemptFile: null,
         taxExemptFileName: '',
         taxExemptFileSize: 0,
         taxExemptFileError: 'Tax-Exempt Certificate must be a PDF or PNG file.',
@@ -41,6 +56,7 @@ export function PoUploadModal({ quoteNumber, poForm, setPoForm, onBackToQuote })
     if (file.size > MAX_UPLOAD_BYTES) {
       setPoForm(prev => ({
         ...prev,
+        taxExemptFile: null,
         taxExemptFileName: '',
         taxExemptFileSize: 0,
         taxExemptFileError: 'Tax-Exempt Certificate exceeds the 10 MB security limit.',
@@ -49,26 +65,31 @@ export function PoUploadModal({ quoteNumber, poForm, setPoForm, onBackToQuote })
     }
     setPoForm(prev => ({
       ...prev,
+      taxExemptFile: file,
       taxExemptFileName: file.name,
       taxExemptFileSize: file.size,
       taxExemptFileError: '',
+      submitError: '',
       submitted: false,
+      orderResult: null,
     }));
   }
 
   function clearTaxExemptFile() {
     setPoForm(prev => ({
       ...prev,
+      taxExemptFile: null,
       taxExemptFileName: '',
       taxExemptFileSize: 0,
       taxExemptFileError: '',
       submitted: false,
+      orderResult: null,
     }));
   }
 
-  function handlePoSubmit(e) {
+  async function handlePoSubmit(e) {
     e.preventDefault();
-    if (!poForm.poNumber.trim() || !poForm.fileName) {
+    if (!poForm.poNumber.trim() || !poForm.poFile) {
       setPoForm(prev => ({
         ...prev,
         fileError: !poForm.poNumber.trim()
@@ -77,7 +98,53 @@ export function PoUploadModal({ quoteNumber, poForm, setPoForm, onBackToQuote })
       }));
       return;
     }
-    setPoForm(prev => ({ ...prev, fileError: '', taxExemptFileError: '', submitted: true }));
+
+    setPoForm(prev => ({ ...prev, submitting: true, fileError: '', taxExemptFileError: '', submitError: '' }));
+    try {
+      let targetQuoteNumber = issuedQuote?.quote?.quoteNumber || '';
+      if (!targetQuoteNumber) {
+        if (!buyer?.institution?.trim() || (buyer?.piName?.trim() || '').length < 2 || !EMAIL_RE.test(buyer?.email?.trim() || '')) {
+          setPoForm(prev => ({
+            ...prev,
+            submitting: false,
+            submitError: 'Please fill in Institution, PI/Buyer Name, and Institutional Email in Step 01 (Formal PDF Quote) first so your PO links to an official quote number.',
+          }));
+          return;
+        }
+        const freshQuote = await issueFormalQuote({
+          config,
+          buyer,
+          hasTaxExemptFile: Boolean(poForm.taxExemptFile),
+        });
+        onQuoteIssued?.(freshQuote);
+        targetQuoteNumber = freshQuote.quote.quoteNumber;
+      }
+
+      const result = await submitInstitutionalPo({
+        quoteNumber: targetQuoteNumber,
+        poNumber: poForm.poNumber,
+        institution: buyer.institution,
+        buyerEmail: buyer.email,
+        buyerName: buyer.piName,
+        notes: buyer.notes,
+        poFile: poForm.poFile,
+        taxExemptFile: poForm.taxExemptFile,
+      });
+
+      setPoForm(prev => ({
+        ...prev,
+        submitting: false,
+        submitted: true,
+        submitError: '',
+        orderResult: result,
+      }));
+    } catch (err) {
+      setPoForm(prev => ({
+        ...prev,
+        submitting: false,
+        submitError: err?.message || 'Unable to submit Purchase Order.',
+      }));
+    }
   }
 
   return (
@@ -150,20 +217,28 @@ export function PoUploadModal({ quoteNumber, poForm, setPoForm, onBackToQuote })
       )}
       {poForm.fileError && <p className="cfg-error-msg">{poForm.fileError}</p>}
       {poForm.taxExemptFileError && <p className="cfg-error-msg">{poForm.taxExemptFileError}</p>}
+      {poForm.submitError && <p className="cfg-error-msg">{poForm.submitError}</p>}
 
-      {poForm.submitted ? (
+      {poForm.submitted && poForm.orderResult ? (
         <div className="cfg-po-confirmed" role="status">
-          <span className="cfg-check-badge">PROTOTYPE SIMULATED · PO_UPLOADED</span>
+          <span className="cfg-check-badge">
+            PO RECEIVED · {poForm.orderResult.order?.orderNumber}
+          </span>
           <h4>Purchase Order queued for finance verification</h4>
           <p>
-            PO <strong className="cfg-mono">{poForm.poNumber}</strong> linked to <strong className="cfg-mono">{quoteNumber}</strong>
-            {poForm.taxExemptFileName ? ` with Tax-Exempt Certificate (${poForm.taxExemptFileName})` : ''}. In production, Blux Finance verifies institutional documents, reserves inventory, and issues your formal Net 30 / Wire invoice.
+            Order <strong className="cfg-mono">{poForm.orderResult.order?.orderNumber}</strong> · PO{' '}
+            <strong className="cfg-mono">{poForm.poNumber}</strong> linked to{' '}
+            <strong className="cfg-mono">{poForm.orderResult.order?.quoteNumber || quoteNumber}</strong>
+            {poForm.orderResult.poSubmission?.poFile?.sha256
+              ? ` (SHA-256: ${poForm.orderResult.poSubmission.poFile.sha256.slice(0, 12)}…)`
+              : ''}
+            . Blux Finance will verify your documents, reserve inventory, and issue your formal Net 30 / Wire invoice.
           </p>
         </div>
       ) : (
         <div className="cfg-quote-actions">
-          <button type="submit" className="cfg-btn-primary">
-            <span>Submit Institutional PO (Preview)</span>
+          <button type="submit" className="cfg-btn-primary" disabled={poForm.submitting}>
+            <span>{poForm.submitting ? 'Uploading PO…' : 'Submit Institutional PO (0% Fee)'}</span>
             <ArrowIcon />
           </button>
           <button type="button" className="cfg-btn-ghost" onClick={onBackToQuote}>
