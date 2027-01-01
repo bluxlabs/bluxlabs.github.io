@@ -32,6 +32,11 @@ const ORGANIZATION_LD = {
   description:
     'Neurotechnology instruments and software for neuroimaging, 3D behavioral tracking, and laboratory data infrastructure.',
   email: 'contact@bluxlabs.com',
+  naics: '334516',
+  identifier: [
+    { '@type': 'PropertyValue', propertyID: 'SAM.gov UEI', value: 'SUR6V2YJJGW9' },
+    { '@type': 'PropertyValue', propertyID: 'CAGE Code', value: '294Z3' },
+  ],
   contactPoint: [
     {
       '@type': 'ContactPoint',
@@ -40,7 +45,11 @@ const ORGANIZATION_LD = {
       url: `${SITE}/contact/`,
     },
   ],
-  sameAs: ['https://www.linkedin.com/company/blux-inc/', 'https://x.com/BluxInc'],
+  sameAs: [
+    'https://www.linkedin.com/company/blux-inc/',
+    'https://x.com/BluxInc',
+    'https://search.certifications.sba.gov/profile/SUR6V2YJJGW9/294Z3',
+  ],
 };
 
 const productByRoute = new Map(products.map(product => [productUrl(product), product]));
@@ -98,11 +107,6 @@ function buildProductLd(product, canonical) {
       name: 'Blux Inc.',
     },
     additionalProperty: [
-      {
-        '@type': 'PropertyValue',
-        name: 'Development Stage',
-        value: product.stage,
-      },
       {
         '@type': 'PropertyValue',
         name: 'Regulatory Classification',

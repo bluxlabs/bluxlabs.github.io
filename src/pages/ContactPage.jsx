@@ -26,6 +26,55 @@ export function ContactPage({ onWeChat }) {
             Connect on WeChat <ArrowIcon />
           </button>
         </div>
+        <section id="government-buyers" className="inquiry-gov" aria-labelledby="inquiry-gov-title">
+          <p className="inquiry-gov-eyebrow">Procurement &amp; Registration</p>
+          <h2 id="inquiry-gov-title">For government &amp; institutional buyers</h2>
+          <p className="inquiry-gov-lead">
+            Blux Inc. is registered in{' '}
+            <a href="https://sam.gov/" target="_blank" rel="noopener noreferrer">
+              SAM.gov
+            </a>{' '}
+            and is a small business under NAICS 334516.
+          </p>
+          <dl className="inquiry-gov-meta">
+            <div>
+              <dt>UEI</dt>
+              <dd>SUR6V2YJJGW9</dd>
+            </div>
+            <div>
+              <dt>CAGE</dt>
+              <dd>294Z3</dd>
+            </div>
+            <div className="is-full">
+              <dt>NAICS</dt>
+              <dd>334516 — Analytical Laboratory Instrument Manufacturing</dd>
+            </div>
+            <div className="is-full">
+              <dt>Payment</dt>
+              <dd>Major credit cards, ACH, and wire</dd>
+            </div>
+          </dl>
+          <div className="inquiry-gov-links">
+            <a
+              href="https://certifications.sba.gov/capabilities/SUR6V2YJJGW9"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Capability statement (PDF) <ArrowIcon />
+            </a>
+            <a
+              href="https://search.certifications.sba.gov/profile/SUR6V2YJJGW9/294Z3"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              SBA profile <ArrowIcon />
+            </a>
+          </div>
+          <p className="inquiry-gov-contact">
+            For quotes and vendor forms:{' '}
+            <a href="mailto:contact@bluxlabs.com?subject=Quotes%20and%20Vendor%20Forms">contact@bluxlabs.com</a>
+          </p>
+        </section>
         <details className="inquiry-qr">
           <summary>Open this page on your phone</summary>
           <img src="/assets/contact/blux-contact-qr.svg" alt="Scan to open the Blux contact page" width="164" height="164" />

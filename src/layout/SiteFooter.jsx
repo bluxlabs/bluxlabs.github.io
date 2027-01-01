@@ -67,7 +67,26 @@ export function SiteFooter() {
         className="footer-bottom"
         style={{ flexWrap: 'wrap', alignItems: 'center', gap: '12px 24px' }}
       >
-        <span>© {new Date().getFullYear()} Blux Inc. All rights reserved.</span>
+        <span
+          style={{
+            display: 'inline-flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: '6px 16px',
+          }}
+        >
+          <span>© {new Date().getFullYear()} Blux Inc. All rights reserved.</span>
+          <a
+            href="/contact/#government-buyers"
+            title="SAM.gov & SBA small business registration (NAICS 334516)"
+            style={{
+              fontFamily: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+              letterSpacing: '0.03em',
+            }}
+          >
+            UEI SUR6V2YJJGW9 · CAGE 294Z3
+          </a>
+        </span>
         <span
           style={{
             display: 'inline-flex',

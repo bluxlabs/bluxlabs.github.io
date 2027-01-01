@@ -322,9 +322,8 @@ export function TermsAndRuoPage() {
             written order confirmation or invoice issuance by Blux Inc.
           </li>
           <li>
-            <strong>Pre-Production &amp; Bench-Prototype Hardware:</strong> Certain Blux instruments are bench-built or
-            in active hardware iteration; specifications and lead times confirmed on your written quote govern over
-            general website descriptions.
+            <strong>Custom &amp; Built-to-Order Configurations:</strong> Specifications, optical options, and lead times
+            confirmed on your written quote govern over general website descriptions.
           </li>
         </ul>
       </article>

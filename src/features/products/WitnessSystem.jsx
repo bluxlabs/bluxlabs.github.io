@@ -47,7 +47,7 @@ export function WitnessLayers({ detailed = false }) {
         ))}
       </div>
       <p className="witness-render-note">
-        Images rendered from the Witness 3D assembly model. Shown configuration is illustrative; the system remains in development.
+        Images rendered from the Witness 3D assembly model. Configurations are tailored to your arena, camera count, and synchronization requirements.
       </p>
     </section>
   );
@@ -118,7 +118,7 @@ export function WitnessSystemExperience() {
     <div className="witness-system">
       <section className="witness-hero">
         <div className="witness-hero-copy">
-          <p className="eyebrow">Behavioral research / In development</p>
+          <p className="eyebrow">Behavioral research</p>
           <h1>Witness System</h1>
           <h2>
             The experiment,
@@ -182,18 +182,18 @@ export function WitnessSystemExperience() {
       <WitnessLayers />
       <section className="witness-next">
         <div>
-          <p className="eyebrow">Prototype development</p>
+          <p className="eyebrow">Configuration &amp; Quotes</p>
           <h2>
             Build around your
             <br />
             research question.
           </h2>
           <p>
-            Hardware configuration and software workflows are being developed and tested. Talk with us about your arena, recording requirements and analysis needs.
+            Hardware configurations and software workflows are tailored to your lab. Contact us with your arena dimensions, camera viewpoints, and analysis needs for a formal quote.
           </p>
         </div>
         <Action href="/contact/">
-          Talk with Blux <ArrowIcon />
+          Request a quote <ArrowIcon />
         </Action>
       </section>
     </div>

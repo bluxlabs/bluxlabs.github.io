@@ -14,9 +14,7 @@ export function ProductExperience({ product, Demo }) {
     <div className={`product-experience experience-${story.kind}`}>
       <section className="experience-hero">
         <div className="experience-intro">
-          <p className="eyebrow">
-            {story.label} / {product.stage}
-          </p>
+          <p className="eyebrow">{story.label}</p>
           <h1>{product.name}</h1>
           <h2>{story.headline}</h2>
           <p className="experience-deck">{story.intro}</p>
@@ -80,7 +78,7 @@ export function ProductExperience({ product, Demo }) {
           <h2>{story.kind === 'arena' ? 'Configure around your task.' : 'A clearer path through the work.'}</h2>
           <p>
             {story.kind === 'imaging'
-              ? 'The planned recording workflow.'
+              ? 'The complete recording workflow.'
               : story.kind === 'arena'
                 ? 'Three parts of the configurable platform.'
                 : 'Explore the workflow, one step at a time.'}
@@ -94,7 +92,7 @@ export function ProductExperience({ product, Demo }) {
         </section>
       )}
       {product.name === 'Witness Rig' && <WitnessLayers detailed />}
-      <section className="product-difference">
+      <section id="approach" className="product-difference">
         <div>
           <p className="eyebrow">The approach</p>
           <h2>{story.difference}</h2>
@@ -110,19 +108,12 @@ export function ProductExperience({ product, Demo }) {
           </div>
         </div>
       </section>
-      <section id="development" className="development-note">
-        <span className="stage">{product.stage}</span>
-        <div>
-          <h2>Where we are today.</h2>
-          <p>{story.stage}</p>
-        </div>
-      </section>
       <section className="product-inquiry">
-        <p className="eyebrow">Your next experiment</p>
+        <p className="eyebrow">Quotes &amp; Configuration</p>
         <h2>{story.cta}</h2>
         <p>{story.prompt}</p>
         <Action href="/contact/">
-          Talk with Blux <span><ArrowIcon /></span>
+          Request a quote <span><ArrowIcon /></span>
         </Action>
       </section>
     </div>

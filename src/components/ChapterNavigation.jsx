@@ -6,7 +6,7 @@ export function ChapterNavigation({ hasDemo, hasHardware = false }) {
     ['workflow', 'Workflow'],
     ...(hasDemo ? [['demonstration', 'Demonstration']] : []),
     ...(hasHardware ? [['hardware-layers', 'Inside the rig']] : []),
-    ['development', 'Development'],
+    ['approach', 'Approach'],
   ];
   const navigation = useRef(null);
   const [active, setActive] = useState(chapters[0][0]);

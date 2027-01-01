@@ -44,7 +44,7 @@ export function AboutPage() {
           </div>
           <div className="about-instrument-caption">
             <div>
-              <span>{instrument.stage}</span>
+              <span>{instrument.category.split(' / ')[1]}</span>
               <strong>{instrument.name}</strong>
             </div>
             <ArrowIcon />
@@ -57,13 +57,13 @@ export function AboutPage() {
       <section className="about-building" aria-labelledby="about-building-title">
         <div className="about-section-heading">
           <div>
-            <p className="eyebrow">Our work today</p>
-            <h2 id="about-building-title">What we’re building.</h2>
+            <p className="eyebrow">Our instruments &amp; software</p>
+            <h2 id="about-building-title">What we build.</h2>
           </div>
           <p>
-            Research tools,
+            Instruments and software,
             <br />
-            all in development.
+            built for the lab.
           </p>
         </div>
         <div className="about-tool-band">
@@ -75,7 +75,7 @@ export function AboutPage() {
               </span>
               <h3>{product.category.split(' / ')[1]}</h3>
               <p>{product.name}</p>
-              <span className="about-tool-stage">{product.stage}</span>
+              <span className="about-tool-stage">{product.summary}</span>
             </a>
           ))}
         </div>

@@ -282,7 +282,7 @@ export const ENGINEERING_DOWNLOADS = [
     status: 'Finalizing with Blux Hardware',
     ready: false,
     description: 'Consolidated optical (V4.2), PCB (V4.41), sensor, mass/envelope, and electrical interface reference for lab review and grant attachments.',
-    actionLabel: 'Request Pre-Release PDF',
+    actionLabel: 'Request Spec Sheet PDF',
     href: 'mailto:contact@bluxlabs.com?subject=Datasheet%20Request%20-%20Miniscope%20V4%20Evo',
     external: false,
   },

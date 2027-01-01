@@ -353,7 +353,7 @@ export function QuoteModal({
               <strong>RESEARCH USE ONLY (RUO):</strong> Intended strictly for academic and laboratory research. Not for clinical, diagnostic, or human/veterinary medical use.
             </p>
             <p>
-              Prototype estimate only — final prices, HS Code classification, and freight are confirmed upon formal invoice. Excludes local sales tax, VAT, and destination import customs duties. Based on the open-source Miniscope V4 design by the Aharoni Lab, UCLA (GPL-3.0).
+              Written estimate — final prices, HS Code classification, and freight are confirmed upon formal invoice. Excludes local sales tax, VAT, and destination import customs duties. Based on the open-source Miniscope V4 design by the Aharoni Lab, UCLA (GPL-3.0).
             </p>
           </div>
         </section>

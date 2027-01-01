@@ -5,7 +5,96 @@
 .inquiry-direct{display:grid;gap:12px;justify-items:start}
 .inquiry-direct a,.inquiry-direct button{display:inline-flex;align-items:center;gap:16px;color:#dce8fa;font:inherit;background:none;border:0;border-bottom:1px solid #536e92;padding:10px 0;cursor:pointer;min-height:44px;text-decoration:none}
 .inquiry-page svg{width:18px;height:18px;flex-shrink:0}
-.inquiry-qr{margin-top:40px;color:#b6c9e0;font-size:14px;max-width:300px}
+.inquiry-qr{margin-top:28px;color:#b6c9e0;font-size:14px;max-width:300px}
+.inquiry-gov{
+  margin-top:32px;
+  padding:22px 24px;
+  border:1px solid #2b4764;
+  border-left:3px solid #39bdeb;
+  background:#0b1b2e;
+  max-width:460px;
+}
+.inquiry-gov-eyebrow{
+  margin:0 0 8px;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#7ecbf0;
+}
+.inquiry-gov h2{
+  margin:0 0 10px;
+  font-size:19px;
+  font-weight:600;
+  line-height:1.25;
+  letter-spacing:-.02em;
+  color:#f2f8ff;
+}
+.inquiry-gov-lead{
+  margin:0 0 16px;
+  font-size:13.5px;
+  line-height:1.6;
+  color:#c0d3e8;
+}
+.inquiry-gov-lead a,.inquiry-gov-contact a{
+  color:#8cd8fb;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.inquiry-gov-lead a:hover,.inquiry-gov-contact a:hover{color:#c9eeff}
+.inquiry-gov-meta{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px 16px;
+  margin:0 0 16px;
+  padding:12px 0;
+  border-top:1px solid #21384f;
+  border-bottom:1px solid #21384f;
+}
+.inquiry-gov-meta>div.is-full{grid-column:1/-1}
+.inquiry-gov-meta dt{
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:#7b96b2;
+  margin-bottom:3px;
+}
+.inquiry-gov-meta dd{
+  margin:0;
+  font-size:13px;
+  line-height:1.45;
+  color:#edf6ff;
+  font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.inquiry-gov-meta>div.is-full dd{font-family:inherit}
+.inquiry-gov-links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 18px;
+  margin-bottom:14px;
+}
+.inquiry-gov-links a{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:13px;
+  font-weight:500;
+  color:#9ddcff;
+  border-bottom:1px solid #355a7c;
+  padding:4px 0;
+  min-height:36px;
+  text-decoration:none;
+}
+.inquiry-gov-links a:hover{color:#ffffff;border-color:#8cd8fb}
+.inquiry-gov-links svg{width:14px;height:14px}
+.inquiry-gov-contact{
+  margin:0;
+  font-size:12.5px;
+  line-height:1.55;
+  color:#9cb5ce;
+}
 .inquiry-qr summary{cursor:pointer;min-height:44px;align-content:center}
 .inquiry-qr img{display:block;margin:12px 0;background:#fff}
 .inquiry-qr a{display:block;padding:10px 0;text-underline-offset:4px}
@@ -39,7 +128,8 @@
   .inquiry-form-bar>span{font-size:13px}
   .inquiry-form-bar a{font-size:12px;gap:6px}
   .inquiry-google-form{height:1160px}
-  .inquiry-direct{order:3;gap:4px}
+  .inquiry-direct{order:2;gap:4px}
+  .inquiry-gov{order:3;margin-top:0;max-width:none;width:100%;padding:20px}
   .inquiry-qr{order:4;margin-top:0}
   .inquiry-pending{padding:24px 20px 8px}
   .inquiry-help,.inquiry-privacy{padding-inline:20px}
